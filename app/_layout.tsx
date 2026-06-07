@@ -1,0 +1,120 @@
+import { useFonts } from 'expo-font';
+import { DefaultTheme, Stack, ThemeProvider, router, usePathname } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect, useRef } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import 'react-native-reanimated';
+
+import { BO } from '../src/theme/tokens';
+import { ensureAnonymousAuth } from '../src/firebase';
+import { playbackManager } from '../src/playback/manager';
+import { claimReflectionNavigation, resetReflectionNavigation } from '../src/navigation/reflectionGuard';
+
+export {
+  // Catch any errors thrown by the Layout component.
+  ErrorBoundary,
+} from 'expo-router';
+
+export const unstable_settings = {
+  initialRouteName: 'onboarding',
+};
+
+// Swallow rejections — preventAutoHideAsync rejects on a second call during
+// Fast Refresh, which would otherwise surface as an unhandled promise warning.
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+// Force the warm earth theme on top of expo-router's defaults so the
+// background stays cream instead of flashing to white between screens.
+const WarmTheme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: BO.bg,
+    card: BO.surface,
+    text: BO.text,
+    primary: BO.primary,
+    border: BO.line,
+  },
+};
+
+export default function RootLayout() {
+  const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  const [loaded, error] = useFonts({
+    Lora: require('../assets/fonts/Lora-Regular.ttf'),
+    LoraItalic: require('../assets/fonts/Lora-Italic.ttf'),
+    Inter: require('../assets/fonts/Inter-Regular.otf'),
+    'Inter-Medium': require('../assets/fonts/Inter-Medium.otf'),
+    'Inter-SemiBold': require('../assets/fonts/Inter-SemiBold.otf'),
+    'Inter-Bold': require('../assets/fonts/Inter-Bold.otf'),
+  });
+
+  useEffect(() => {
+    if (error) throw error;
+  }, [error]);
+
+  useEffect(() => {
+    if (loaded) {
+      SplashScreen.hideAsync();
+    }
+  }, [loaded]);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+    resetReflectionNavigation(pathname);
+  }, [pathname]);
+
+  // Anonymous sign-in on first launch. Awaited only by reads that need a
+  // uid — UI does not block on it so the cream background paints immediately.
+  useEffect(() => {
+    ensureAnonymousAuth().catch(() => {
+      // Surfaces as a signed-out state; Firestore reads will fail with
+      // permission-denied and callers handle the error.
+    });
+  }, []);
+
+  // Natural session completion → push Reflection. The manager lives
+  // outside the route tree, so the listener is owned by the root layout
+  // and survives every navigation. `popPlayer=true` tells the
+  // Reflection route to dismiss both itself + the Player on close so
+  // the user lands back on the screen they were browsing before they
+  // started the session.
+  useEffect(() => {
+    return playbackManager.addFinishedListener((lessonId) => {
+      if (lessonId && claimReflectionNavigation()) {
+        const shouldPopPlayer = pathnameRef.current.startsWith('/player/');
+        router.push({
+          pathname: '/reflection/[lessonId]',
+          params: { lessonId, popPlayer: shouldPopPlayer ? 'true' : 'false' },
+        });
+      }
+    });
+  }, []);
+
+  if (!loaded) {
+    return null;
+  }
+
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider value={WarmTheme}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: BO.bg } }}>
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="course/[id]" />
+          <Stack.Screen name="player/[id]" options={{ presentation: 'modal' }} />
+          <Stack.Screen
+            name="reflection/[lessonId]"
+            options={{
+              presentation: 'transparentModal',
+              animation: 'fade',
+              contentStyle: { backgroundColor: 'transparent' },
+            }}
+          />
+          <Stack.Screen name="dialogue/[partId]" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+        </Stack>
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
