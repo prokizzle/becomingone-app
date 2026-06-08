@@ -61,12 +61,12 @@ interface PlaybackStoreState {
   clear: () => void;
 }
 
-function clampProgress(value: unknown): number {
+export function clampProgress(value: unknown): number {
   if (typeof value !== 'number' || Number.isNaN(value)) return 0;
   return Math.max(0, Math.min(1, value));
 }
 
-function migrateNowPlaying(value: unknown): NowPlayingSnapshot | null {
+export function migrateNowPlaying(value: unknown): NowPlayingSnapshot | null {
   if (!value || typeof value !== 'object') return null;
   const snapshot = value as Partial<NowPlayingSnapshot>;
   if (
@@ -82,11 +82,11 @@ function migrateNowPlaying(value: unknown): NowPlayingSnapshot | null {
     title: snapshot.title,
     meta: snapshot.meta,
     coverKind: snapshot.coverKind as CoverKind,
-    totalSeconds: typeof snapshot.totalSeconds === 'number' ? snapshot.totalSeconds : 0,
+    totalSeconds: typeof snapshot.totalSeconds === 'number' && Number.isFinite(snapshot.totalSeconds) ? snapshot.totalSeconds : 0,
   };
 }
 
-function migrateLastProgressByLesson(value: unknown): Record<string, number> {
+export function migrateLastProgressByLesson(value: unknown): Record<string, number> {
   if (!value || typeof value !== 'object') return {};
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
@@ -97,7 +97,7 @@ function migrateLastProgressByLesson(value: unknown): Record<string, number> {
   return out;
 }
 
-function migratePlaybackState(persistedState: unknown): Partial<PlaybackStoreState> {
+export function migratePlaybackState(persistedState: unknown): Partial<PlaybackStoreState> {
   if (!persistedState || typeof persistedState !== 'object') {
     return {};
   }
@@ -169,7 +169,7 @@ export const usePlaybackStore = create<PlaybackStoreState>()(
 
 /** Returns "M:SS" for a count of seconds, e.g. 332 -> "5:32". */
 export function formatClock(totalSeconds: number): string {
-  const safe = Math.max(0, Math.round(totalSeconds));
+  const safe = Number.isFinite(totalSeconds) ? Math.max(0, Math.round(totalSeconds)) : 0;
   const m = Math.floor(safe / 60);
   const s = safe % 60;
   return `${m}:${s.toString().padStart(2, '0')}`;
@@ -177,6 +177,8 @@ export function formatClock(totalSeconds: number): string {
 
 /** Returns "X:XX left" given fraction (0..1) + total seconds. */
 export function remainingLabel(fraction: number, totalSeconds: number): string {
-  const remaining = Math.max(0, totalSeconds - fraction * totalSeconds);
+  const remaining = Number.isFinite(totalSeconds) && Number.isFinite(fraction)
+    ? Math.max(0, totalSeconds - fraction * totalSeconds)
+    : 0;
   return `${formatClock(remaining)} left`;
 }

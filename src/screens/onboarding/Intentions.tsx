@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../../theme/tokens';
 import { Dots, PrimaryButton, Sans, Screen, Serif } from '../../theme/primitives';
-import { Icon, IconName } from '../../theme/Icon';
+import { Icon } from '../../theme/Icon';
+import { INTENTIONS, FIRST_RUN_SAMPLE, type Intention } from './intentionsData';
 
 interface IntentionsProps {
   initialSelected?: string[];
@@ -17,27 +18,6 @@ interface IntentionsProps {
   onContinue: (selectedIds: string[]) => void;
   onSkip?: (selectedIds: string[]) => void;
 }
-
-interface Intention {
-  id: string;
-  label: string;
-  icon: IconName;
-}
-
-const INTENTIONS: Intention[] = [
-  { id: 'quiet-critic', label: 'Quiet the inner critic', icon: 'flame' },
-  { id: 'meet-part', label: "Meet a part that's stuck", icon: 'parts' },
-  { id: 'daily-practice', label: 'Build a daily practice', icon: 'sun' },
-  { id: 'sleep', label: 'Sleep more easily', icon: 'moon' },
-  { id: 'heal', label: 'Heal something old', icon: 'heart' },
-  { id: 'curious', label: 'Just curious', icon: 'sparkle' },
-];
-
-// Hardcoded sample-selection — only used the very first time the screen
-// is shown (hasBeenTouched=false) so the UI demonstrates a populated state.
-// Once the user has interacted at all (even clearing everything), respect
-// their selection as-is.
-const FIRST_RUN_SAMPLE: string[] = ['quiet-critic', 'meet-part'];
 
 export function Intentions({ initialSelected, hasBeenTouched, onContinue, onSkip }: IntentionsProps) {
   const insets = useSafeAreaInsets();

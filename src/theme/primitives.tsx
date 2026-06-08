@@ -8,31 +8,9 @@ import { Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } fr
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { BO, COVER_PALETTES, CoverKind } from './tokens';
 import { Icon, IconName } from './Icon';
-
-// Map an Inter weight literal to the exact font face loaded by expo-font.
-// Without this map, React Native ignores `fontWeight` for custom families.
-export const INTER_FACE: Record<'400' | '500' | '600' | '700', string> = {
-  '400': 'Inter',
-  '500': 'Inter-Medium',
-  '600': 'Inter-SemiBold',
-  '700': 'Inter-Bold',
-};
-
-function plainTextFromChildren(children: ReactNode): string {
-  if (children == null || typeof children === 'boolean') return '';
-  if (typeof children === 'string' || typeof children === 'number') return String(children);
-  const chunks: string[] = [];
-  React.Children.forEach(children, (child) => {
-    if (typeof child === 'string' || typeof child === 'number') {
-      chunks.push(String(child));
-      return;
-    }
-    if (React.isValidElement<{ children?: ReactNode }>(child) && child.props.children != null) {
-      chunks.push(plainTextFromChildren(child.props.children));
-    }
-  });
-  return chunks.join('');
-}
+import { plainTextFromChildren } from './plainText';
+import { INTER_FACE } from './interFace';
+export { INTER_FACE };
 
 // ── Cover (painterly Nova-Canvas-style warm gradient placeholder) ──
 interface CoverProps {

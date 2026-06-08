@@ -12,46 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../theme/tokens';
 import { Chip, Eyebrow, NavBtn, Sans, Screen, Serif } from '../theme/primitives';
 import { Icon } from '../theme/Icon';
-
-type Speaker = 'guide' | 'you';
-
-interface GuideMessage {
-  id: string;
-  speaker: 'guide';
-  body: string;
-  caption?: string;
-}
-
-interface YouMessage {
-  id: string;
-  speaker: 'you';
-  body: string;
-  caption?: string;
-}
-
-type Message = GuideMessage | YouMessage;
-
-const SAMPLE_THREAD: ReadonlyArray<Message> = [
-  {
-    id: 'g1',
-    speaker: 'guide',
-    body: '“What part of you is here right now?”',
-    caption: 'Guide · spoken prompt',
-  },
-  {
-    id: 'y1',
-    speaker: 'you',
-    body: "The one that's always pushing. It never lets me rest.",
-    caption: 'You · named a part',
-  },
-  {
-    id: 'g2',
-    speaker: 'guide',
-    body: '“Where do you feel them in your body?”',
-  },
-];
-
-const BODY_LOCATIONS = ['chest', 'shoulders', 'stomach', 'jaw', 'elsewhere'] as const;
+import { SAMPLE_THREAD, BODY_LOCATIONS, type GuideMessage, type Message, type Speaker, type YouMessage } from './dialogueData';
 
 interface DialogueProps {
   title?: string;

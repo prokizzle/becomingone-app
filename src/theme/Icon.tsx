@@ -5,15 +5,8 @@ import React from 'react';
 import { StyleProp, ViewStyle } from 'react-native';
 import Svg, { Circle, Path, Rect, Text as SvgText } from 'react-native-svg';
 import { BO } from './tokens';
-
-export type IconName =
-  | 'gear' | 'person' | 'search' | 'heart' | 'heart.fill'
-  | 'play' | 'play.circle' | 'pause' | 'back15' | 'fwd15'
-  | 'lock' | 'check' | 'chevron.right' | 'chevron.left' | 'chevron.down'
-  | 'plus' | 'flame' | 'wave' | 'mic' | 'book'
-  | 'home' | 'parts' | 'link' | 'sun' | 'moon'
-  | 'leaf' | 'sparkle' | 'clock' | 'ellipsis' | 'xmark'
-  | 'arrow.right' | 'refresh' | 'waveform';
+import type { IconName } from './iconNames';
+export type { IconName };
 
 interface IconProps {
   name: IconName;

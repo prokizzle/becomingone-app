@@ -7,29 +7,12 @@ import Svg, { Line } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../../theme/tokens';
 import { Dots, Eyebrow, PrimaryButton, Sans, Screen, Serif, SkipRow } from '../../theme/primitives';
+import { ROLES, ROLE_POSITIONS, type Role } from './primerData';
 
 interface PrimerProps {
   onContinue: () => void;
   onSkip?: () => void;
 }
-
-interface Role {
-  name: string;
-  sub: string;
-  color: string;
-}
-
-const ROLES: Role[] = [
-  { name: 'Manager', sub: 'plans · controls', color: BO.manager },
-  { name: 'Firefighter', sub: 'distracts · soothes', color: BO.firefighter },
-  { name: 'Exile', sub: 'young · tender', color: BO.exile },
-];
-
-const ROLE_POSITIONS: Array<[number, number]> = [
-  [74, 58],
-  [180, 44],
-  [286, 58],
-];
 
 export function Primer({ onContinue, onSkip }: PrimerProps) {
   const insets = useSafeAreaInsets();

@@ -9,6 +9,7 @@ import { BO } from '../theme/tokens';
 import type { CoverKind } from '../theme/tokens';
 import { Cover, Eyebrow, INTER_FACE, PrimaryButton, Sans, Screen, Serif } from '../theme/primitives';
 import { Icon } from '../theme/Icon';
+import { greetingFor } from './greeting';
 
 export interface HomeContinueLesson {
   title: string;
@@ -37,11 +38,6 @@ const COURSE_TOTAL = 7;
 const COURSE_DONE = 3;
 const COURSE_CURRENT = 3; // index of "now"
 
-function greetingFor(hour: number): string {
-  if (hour < 12) return 'Good morning';
-  if (hour < 17) return 'Good afternoon';
-  return 'Good evening';
-}
 
 export function Home({
   displayName,

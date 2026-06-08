@@ -20,16 +20,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../theme/tokens';
 import { Chip, Eyebrow, PrimaryButton, Sans, Screen, Serif } from '../theme/primitives';
-
-const MOOD_OPTIONS = [
-  'Tender',
-  'Clearer',
-  'Tired',
-  'Settled',
-  'Curious',
-  'Spacious',
-] as const;
-type Mood = (typeof MOOD_OPTIONS)[number];
+import { MOOD_OPTIONS, type Mood } from './reflectionMoods';
 
 interface ReflectionProps {
   lessonId?: string;

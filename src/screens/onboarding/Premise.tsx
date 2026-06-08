@@ -7,6 +7,7 @@ import Svg, { Circle, Line, Text as SvgText } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../../theme/tokens';
 import { Cover, Dots, Eyebrow, PrimaryButton, Sans, Screen, Serif, SkipRow } from '../../theme/primitives';
+import { ORBITS } from './premiseData';
 
 interface PremiseProps {
   onContinue: () => void;
@@ -15,13 +16,6 @@ interface PremiseProps {
 
 export function Premise({ onContinue, onSkip }: PremiseProps) {
   const insets = useSafeAreaInsets();
-  // outer dots + 4 satellite parts radiating from the centered Self
-  const orbits: Array<[number, number, number]> = [
-    [124, 50, 16],
-    [196, 110, 13],
-    [80, 180, 13],
-    [170, 188, 13],
-  ];
 
   return (
     <Screen>
@@ -33,7 +27,7 @@ export function Premise({ onContinue, onSkip }: PremiseProps) {
           <Svg width={248} height={248} viewBox="0 0 248 248" style={StyleSheet.absoluteFill}>
             <Circle cx={124} cy={124} r={118} fill="none" stroke="rgba(246,233,214,0.35)" strokeWidth={1} strokeDasharray="3 5" />
             <Circle cx={124} cy={124} r={30} fill="rgba(246,233,214,0.20)" stroke="rgba(246,233,214,0.7)" strokeWidth={1.4} />
-            {orbits.map(([x, y, r], i) => (
+            {ORBITS.map(([x, y, r], i) => (
               <React.Fragment key={i}>
                 <Line x1={124} y1={124} x2={x} y2={y} stroke="rgba(246,233,214,0.3)" strokeWidth={1} />
                 <Circle cx={x} cy={y} r={r} fill="rgba(40,24,14,0.25)" stroke="rgba(246,233,214,0.6)" strokeWidth={1.3} />

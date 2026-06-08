@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../theme/tokens';
+import { matchesThemeFilter, type ThemeFilter, THEME_FILTERS } from './libraryFilters';
 import type { CoverKind } from '../theme/tokens';
 import {
   Chip,
@@ -22,30 +23,8 @@ import { Icon } from '../theme/Icon';
 
 const MINI_PLAYER_LIFT = 8;
 
-const THEME_FILTERS = [
-  'All',
-  'Grounding',
-  'Parts Work',
-  'Protectors',
-  'Self Energy',
-  'Softening',
-  'Integration',
-] as const;
-type ThemeFilter = (typeof THEME_FILTERS)[number];
 
-const THEME_FILTER_KIND: Record<Exclude<ThemeFilter, 'All'>, CoverKind> = {
-  Grounding: 'grounding',
-  'Parts Work': 'partsWork',
-  Protectors: 'protectors',
-  'Self Energy': 'selfEnergy',
-  Softening: 'softening',
-  Integration: 'integration',
-};
 
-function matchesThemeFilter(kind: CoverKind, filter: ThemeFilter): boolean {
-  if (filter === 'All') return true;
-  return kind === THEME_FILTER_KIND[filter];
-}
 
 export interface LibraryCourse {
   id: string;

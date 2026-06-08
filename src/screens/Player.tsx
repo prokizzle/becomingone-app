@@ -18,6 +18,7 @@ import { BO } from '../theme/tokens';
 import type { CoverKind } from '../theme/tokens';
 import { Cover, Eyebrow, NavBtn, Sans, Screen, Serif } from '../theme/primitives';
 import { Icon } from '../theme/Icon';
+import { clampProgress, formatClock } from '../playback/store';
 
 export type ChunkState = 'done' | 'current' | 'upcoming';
 
@@ -150,14 +151,14 @@ export function Player({
         onPanResponderGrant: (evt) => {
           if (!seekEnabled || trackWidthRef.current === 0) return;
           const x = evt.nativeEvent.locationX;
-          const f = clamp01(x / trackWidthRef.current);
+          const f = clampProgress(x / trackWidthRef.current);
           dragStartFractionRef.current = f;
           updateDrag(f);
         },
         onPanResponderMove: (_evt, gesture) => {
           if (!seekEnabled || trackWidthRef.current === 0) return;
           const startX = dragStartFractionRef.current * trackWidthRef.current;
-          const next = clamp01((startX + gesture.dx) / trackWidthRef.current);
+          const next = clampProgress((startX + gesture.dx) / trackWidthRef.current);
           updateDrag(next);
         },
         onPanResponderRelease: () => {
@@ -353,18 +354,6 @@ export function Player({
 }
 
 // ── helpers ─────────────────────────────────────────────────────────────
-
-function clamp01(value: number): number {
-  if (Number.isNaN(value)) return 0;
-  return Math.max(0, Math.min(1, value));
-}
-
-function formatClock(totalSeconds: number): string {
-  const safe = Math.max(0, Math.round(totalSeconds));
-  const m = Math.floor(safe / 60);
-  const s = safe % 60;
-  return `${m}:${s.toString().padStart(2, '0')}`;
-}
 
 function TransportSecondary({
   name,

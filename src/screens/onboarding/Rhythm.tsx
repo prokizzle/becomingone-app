@@ -6,7 +6,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../../theme/tokens';
 import { Dots, Eyebrow, PrimaryButton, Sans, Screen, Serif, SkipRow } from '../../theme/primitives';
-import { Icon, IconName } from '../../theme/Icon';
+import { Icon } from '../../theme/Icon';
+import { TIMES_OF_DAY, MINUTES } from './rhythmData';
 
 export interface RhythmShape {
   timeOfDay: string;
@@ -19,13 +20,6 @@ interface RhythmProps {
   onContinue: (rhythm: RhythmShape) => void;
   onSkip?: (rhythm: RhythmShape) => void;
 }
-
-const TIMES_OF_DAY: Array<[string, IconName]> = [
-  ['Morning', 'sun'],
-  ['Midday', 'wave'],
-  ['Evening', 'moon'],
-];
-const MINUTES = [5, 10, 15, 20];
 
 export function Rhythm({ initialRhythm, onContinue, onSkip }: RhythmProps) {
   const insets = useSafeAreaInsets();
