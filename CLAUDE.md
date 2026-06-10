@@ -10,12 +10,18 @@ BecomingOne — an IFS-based meditation app. Expo SDK 56, React Native 0.85 (New
 
 ```bash
 npm run typecheck          # tsc --noEmit
+npm test                   # Jest unit tests
+npm run test:coverage      # Jest with coverage gates
 npx expo start             # dev server
 npx expo run:ios           # build + run on simulator
 npx expo run:ios --device  # build + run on physical device
+
+# Native module Swift unit tests (iOS simulator, macOS-only)
+cd packages/meditation-audio && tuist generate && tuist test
+cd packages/meditation-popup && tuist generate && tuist test
 ```
 
-No test runner configured yet. CI (self-hosted Linux) runs `npm ci && npm run typecheck` only.
+CI (self-hosted Linux) runs `npm ci && npm run typecheck && npm run test:coverage`. Tuist tests run locally only — they need macOS + Xcode and aren't wired into CI.
 
 ## Architecture
 
@@ -73,6 +79,8 @@ Design tokens in `src/theme/tokens.ts` (`BO` object — palette, fonts, part rol
 ### Native modules (local packages)
 
 Both live under `packages/` and are linked via `file:` in `package.json`. Metro watches `packages/` for changes. Each is a standard expo-module with iOS Swift implementation, built JS output in `build/`, and a `src/` entry point.
+
+Each package has a Tuist `Project.swift` + `Tests/` directory for fast on-simulator Swift unit testing without the full Expo app build. Pure helpers are deliberately extracted out of the ExpoModulesCore/LNPopupController-coupled bridge files (`MeditationAudioWireFormat.swift`, `PopupRootResolver.swift`) so production code and the standalone Tuist test target share the same code path — keep new pure logic in those namespaces.
 
 ## Key patterns
 

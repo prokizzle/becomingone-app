@@ -137,7 +137,10 @@ public final class MeditationAudioModule: Module {
         // transition (see subscribePublishers), not here.
         sessionStartDate = nil
 
-        let silenceMs = Self.computeSilenceMs(chunks: chunks, targetDurationMs: targetDurationMs)
+        let silenceMs = MeditationAudioWireFormat.computeSilenceMs(
+            audioDurationsMs: chunks.map(\.durationMs),
+            targetDurationMs: targetDurationMs
+        )
         let domainChunks = try Self.mapChunks(chunks)
 
         let composed = ComposedStrategy(
@@ -155,13 +158,6 @@ public final class MeditationAudioModule: Module {
         subscribePublishers(on: composed)
 
         try await composed.prepare()
-    }
-
-    private static func computeSilenceMs(chunks: [ChunkSpec], targetDurationMs: Double) -> Double {
-        let totalAudioMs = chunks.reduce(0.0) { $0 + $1.durationMs }
-        let count = chunks.count
-        guard count > 1 else { return 0.0 }
-        return max(0.0, (targetDurationMs - totalAudioMs) / Double(count - 1))
     }
 
     private static func mapChunks(_ chunks: [ChunkSpec]) throws -> [Chunk] {
@@ -192,7 +188,7 @@ public final class MeditationAudioModule: Module {
 
         composed.statePublisher
             .sink { [weak self] newState in
-                let payload = Self.wireState(newState)
+                let payload = MeditationAudioWireFormat.wireState(newState)
                 self?.sendEvent("state", payload)
                 if case .playing = newState {
                     Task { @MainActor [weak self] in
@@ -238,21 +234,4 @@ public final class MeditationAudioModule: Module {
         }
     }
 
-    private static func wireState(_ newState: PlaybackState) -> [String: Any] {
-        var payload: [String: Any] = [:]
-        let wire: String
-        switch newState {
-        case .idle: wire = "idle"
-        case .loading: wire = "loading"
-        case .ready: wire = "ready"
-        case .playing: wire = "playing"
-        case .paused: wire = "paused"
-        case .finished: wire = "finished"
-        case let .error(message):
-            wire = "failed"
-            payload["message"] = message
-        }
-        payload["state"] = wire
-        return payload
-    }
 }

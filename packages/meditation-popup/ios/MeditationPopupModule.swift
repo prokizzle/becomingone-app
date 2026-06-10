@@ -46,11 +46,11 @@ public final class MeditationPopupModule: Module {
         }
     }
 
-    private func runOnMain(_ work: @escaping () -> Void) {
+    private func runOnMain(_ work: @escaping @MainActor () -> Void) {
         if Thread.isMainThread {
-            work()
+            MainActor.assumeIsolated(work)
         } else {
-            DispatchQueue.main.sync(execute: work)
+            DispatchQueue.main.sync { MainActor.assumeIsolated(work) }
         }
     }
 }

@@ -57,3 +57,10 @@ yarn-error.log
 
 # Expo
 .expo/*
+
+# Tuist generated artifacts
+*.xcodeproj
+*.xcworkspace
+Derived/
+Tuist/.build/
+Tuist/Package.resolved

@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const i=JSON.parse(d);const p=i.tool_input?.file_path||'';if(/packages\\/[^/]+\\/build\\//.test(p)){console.error('[Hook] BLOCKED: '+p+' is TS compile output. Edit packages/<pkg>/src/ instead — Metro rebuilds build/ on the next watch tick.');process.exit(2)}process.stdout.write(d)}catch(e){process.stdout.write(d)}})\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{const i=JSON.parse(d);const p=i.tool_input?.file_path||'';const m=p.match(/packages\\/(meditation-(?:audio|popup))\\/ios\\/.+\\.swift$/);if(!m)return;const pkg=m[1];const{spawnSync}=require('child_process');const r=spawnSync('tuist',['build','--no-binary-cache'],{cwd:`packages/${pkg}`,stdio:'pipe',timeout:120000});if(r.status!==0){console.error('[Hook] tuist build failed for '+pkg+' after editing '+p+'. The Expo CocoaPods build links every .swift in ios/ but the Tuist target only links the sources listed in Project.swift — your edit may have broken parity. Run: cd packages/'+pkg+' && tuist test');}}catch(e){}})\"",
+            "timeout": 150
+          }
+        ]
+      }
+    ]
+  }
+}

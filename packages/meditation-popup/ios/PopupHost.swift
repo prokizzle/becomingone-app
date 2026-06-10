@@ -29,15 +29,10 @@ final class HostedCustomBar: LNPopupCustomBarViewController {
         // clips the bar into the home indicator and the user only sees a
         // thin top sliver.
         get {
-            let scene = UIApplication.shared.connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .first(where: { $0.activationState == .foregroundActive })
-                ?? UIApplication.shared.connectedScenes
-                .compactMap { $0 as? UIWindowScene }
-                .first
+            let scene = PopupRootResolver.resolveActiveScene()
             let width = scene?.screen.bounds.width ?? 0
             let bottomInset = scene?.windows.first(where: \.isKeyWindow)?.safeAreaInsets.bottom ?? 0
-            return CGSize(width: width, height: 56 + bottomInset)
+            return CGSize(width: width, height: PopupRootResolver.barHeight(bottomInset: bottomInset))
         }
         set { super.preferredContentSize = newValue }
     }
@@ -47,13 +42,10 @@ final class HostedCustomBar: LNPopupCustomBarViewController {
 /// popup bar. Walks scene-based windows (the deprecated keyWindow returns
 /// nil in multi-scene apps) and does NOT traverse presentedViewController
 /// — attaching to a modal would make the bar vanish when the modal closes.
+@MainActor
 enum PopupHost {
     static func resolveRoot() -> UIViewController? {
-        let keyWindow = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first(where: \.isKeyWindow)
-        return keyWindow?.rootViewController
+        PopupRootResolver.resolveKeyWindowRoot()
     }
 
     static func present(

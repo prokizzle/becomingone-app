@@ -170,8 +170,14 @@ actor EncryptedAudioCache {
 
     // MARK: - Hashing
 
-    /// Computes a SHA-256 cache key from a URL string (nonisolated for actor safety).
-    private nonisolated func cacheKey(for url: URL) -> String {
+    /// Computes a SHA-256 cache key from a URL string.
+    ///
+    /// Exposed at module visibility (`internal`) so the standalone Tuist test
+    /// target can verify hash determinism via `@testable import`. The hash is
+    /// content-addressable and side-effect free, so any production code in
+    /// this module that needs a cache key can call this directly — there's no
+    /// "tests only" contract beyond the visibility itself.
+    internal nonisolated func cacheKey(for url: URL) -> String {
         let data = Data(url.absoluteString.utf8)
         let hash = SHA256.hash(data: data)
         return hash.compactMap { String(format: "%02x", $0) }.joined()
