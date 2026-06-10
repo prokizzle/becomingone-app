@@ -5,11 +5,15 @@
 //
 // See: https://docs.expo.dev/guides/monorepos/
 
-const { getDefaultConfig } = require('expo/metro-config');
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 const path = require('path');
 
 const projectRoot = __dirname;
-const config = getDefaultConfig(projectRoot);
+
+// getSentryExpoConfig wraps getDefaultConfig and wires the Sentry Metro
+// serializer for source-map generation so JS stack frames are symbolicated
+// in the Sentry UI.
+const config = getSentryExpoConfig(projectRoot);
 
 // Watch the local packages directory for native module changes.
 config.watchFolders = [path.resolve(projectRoot, 'packages')];

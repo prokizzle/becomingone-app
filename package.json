@@ -12,6 +12,7 @@
     "@react-native-firebase/firestore": "^24.0.0",
     "@react-native-firebase/functions": "^24.0.0",
     "@react-native-firebase/storage": "^24.0.0",
+    "@sentry/react-native": "~7.11.0",
     "@xstate/react": "^6.1.0",
     "expo": "~56.0.8",
     "expo-asset": "~56.0.15",

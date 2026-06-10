@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react-native';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider, router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -9,6 +10,19 @@ import { BO } from '../src/theme/tokens';
 import { ensureAnonymousAuth } from '../src/firebase';
 import { playbackManager } from '../src/playback/manager';
 import { claimReflectionNavigation, resetReflectionNavigation } from '../src/navigation/reflectionGuard';
+
+Sentry.init({
+  dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+  // Full tracing sample rate during initial rollout — reduce once baseline is established.
+  tracesSampleRate: 1.0,
+  // Replay only on error sessions so we can see what led to a crash.
+  _experiments: {
+    replaysSessionSampleRate: 0,
+    replaysOnErrorSampleRate: 1.0,
+  },
+  // Disable in local dev; all events go to Sentry production project.
+  enabled: !__DEV__,
+});
 
 export {
   // Catch any errors thrown by the Layout component.
@@ -37,7 +51,7 @@ const WarmTheme = {
   },
 };
 
-export default function RootLayout() {
+function RootLayout() {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
   const [loaded, error] = useFonts({
@@ -96,25 +110,29 @@ export default function RootLayout() {
   }
 
   return (
-    <SafeAreaProvider>
-      <ThemeProvider value={WarmTheme}>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: BO.bg } }}>
-          <Stack.Screen name="onboarding" />
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="course/[id]" />
-          <Stack.Screen name="player/[id]" options={{ presentation: 'modal' }} />
-          <Stack.Screen
-            name="reflection/[lessonId]"
-            options={{
-              presentation: 'transparentModal',
-              animation: 'fade',
-              contentStyle: { backgroundColor: 'transparent' },
-            }}
-          />
-          <Stack.Screen name="dialogue/[partId]" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-        </Stack>
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <Sentry.TouchEventBoundary>
+      <SafeAreaProvider>
+        <ThemeProvider value={WarmTheme}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: BO.bg } }}>
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="course/[id]" />
+            <Stack.Screen name="player/[id]" options={{ presentation: 'modal' }} />
+            <Stack.Screen
+              name="reflection/[lessonId]"
+              options={{
+                presentation: 'transparentModal',
+                animation: 'fade',
+                contentStyle: { backgroundColor: 'transparent' },
+              }}
+            />
+            <Stack.Screen name="dialogue/[partId]" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
+          </Stack>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </Sentry.TouchEventBoundary>
   );
 }
+
+export default Sentry.wrap(RootLayout);
