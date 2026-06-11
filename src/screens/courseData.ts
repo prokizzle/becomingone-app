@@ -18,7 +18,7 @@ export interface CourseData {
   totalMinutes: number;
   description: string;
   coverKind: CoverKind;
-  lessons: ReadonlyArray<Lesson>;
+  lessons: readonly Lesson[];
 }
 
 // Static Foundations data per design. Real lookup wires later via course id.

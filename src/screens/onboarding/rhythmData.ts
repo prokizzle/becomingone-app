@@ -1,6 +1,6 @@
 import type { IconName } from '../../theme/iconNames';
 
-export const TIMES_OF_DAY: Array<[string, IconName]> = [
+export const TIMES_OF_DAY: [string, IconName][] = [
   ['Morning', 'sun'],
   ['Midday', 'wave'],
   ['Evening', 'moon'],

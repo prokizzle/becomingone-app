@@ -13,7 +13,7 @@ export interface SystemStat {
   value: string;
 }
 
-export const SAMPLE_PARTS: ReadonlyArray<Part> = [
+export const SAMPLE_PARTS: readonly Part[] = [
   {
     id: 'pushes',
     name: 'The one that pushes',
@@ -44,7 +44,7 @@ export const SAMPLE_PARTS: ReadonlyArray<Part> = [
   },
 ];
 
-export const SYSTEM_STATS: ReadonlyArray<SystemStat> = [
+export const SYSTEM_STATS: readonly SystemStat[] = [
   { label: 'Named', value: '4' },
   { label: 'Sessions', value: '12' },
   { label: 'Days', value: '47' },

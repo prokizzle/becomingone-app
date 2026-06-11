@@ -12,7 +12,7 @@ export interface ReflectionRecord {
   id: string;
   lessonId: string;
   body: string;
-  moods: ReadonlyArray<string>;
+  moods: readonly string[];
   createdAt: FirebaseFirestoreTypes.Timestamp;
   serverCreatedAt?: FirebaseFirestoreTypes.Timestamp;
 }
@@ -20,7 +20,7 @@ export interface ReflectionRecord {
 interface SaveReflectionInput {
   lessonId: string;
   body: string;
-  moods: ReadonlyArray<string>;
+  moods: readonly string[];
 }
 
 /**
@@ -38,7 +38,7 @@ export async function saveReflection(input: SaveReflectionInput): Promise<string
     .add({
       lessonId: input.lessonId,
       body: input.body,
-      moods: Array.from(input.moods),
+      moods: [...input.moods],
       createdAt: firestore.Timestamp.now(),
       serverCreatedAt: firestore.FieldValue.serverTimestamp(),
     });

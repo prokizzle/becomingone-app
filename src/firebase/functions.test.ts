@@ -1,4 +1,8 @@
 // Mock Firebase modules before imports.
+import { callable } from './functions';
+import { getDownloadURL } from './storage';
+import { saveReflection } from './reflections';
+
 jest.mock('@react-native-firebase/functions', () => ({ __esModule: true, default: () => ({ httpsCallable: () => () => Promise.resolve({ data: null }) }) }));
 jest.mock('@react-native-firebase/storage', () => ({
   __esModule: true,
@@ -17,10 +21,6 @@ jest.mock('@react-native-firebase/auth', () => ({
     onAuthStateChanged: () => () => {},
   }),
 }));
-
-import { callable } from './functions';
-import { getDownloadURL } from './storage';
-import { saveReflection } from './reflections';
 
 describe('callable function factory', () => {
   it('callable returns a function', () => {

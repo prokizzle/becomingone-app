@@ -26,10 +26,12 @@ function sfSymbolName(name: GlassButtonProps['name']): SFSymbolName {
     case 'heart':
     case 'heart.fill':
     case 'ellipsis':
-    case 'xmark':
+    case 'xmark': {
       return name as SFSymbolName;
-    default:
+    }
+    default: {
       return 'circle' as SFSymbolName;
+    }
   }
 }
 

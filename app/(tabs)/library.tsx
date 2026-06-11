@@ -6,42 +6,44 @@ import {
   type LibraryNowPlaying,
   type LibrarySingle,
 } from '../../src/screens/Library';
-import { useCourses, useMeditations, useSingleMeditations } from '../../src/firebase';
+import {
+  computeCourseLocks,
+  countDoneInCourse,
+  sortCoursesForLibrary,
+  useCourses,
+  useMeditations,
+  usePlayedLessonIdsCtx,
+  useSingleMeditations,
+} from '../../src/firebase';
 import type { Course, Meditation } from '../../src/firebase';
-import { playbackManager } from '../../src/playback/manager';
-import { remainingLabel, usePlaybackStore } from '../../src/playback/store';
-import type { CoverKind } from '../../src/theme/tokens';
+import { usePlaybackStore } from '../../src/playback/store';
+import {
+  selectHasActiveSession,
+  selectIsPlaying,
+  selectNowPlaying,
+  selectSessionMeta,
+} from '../../src/playback/selectors';
+import { coverKindForTheme } from '../../src/theme/coverFromTheme';
 
-const THEME_TO_COVER: Record<string, CoverKind> = {
-  grounding: 'grounding',
-  'self-energy': 'selfEnergy',
-  selfEnergy: 'selfEnergy',
-  'parts-work': 'partsWork',
-  partsWork: 'partsWork',
-  protectors: 'protectors',
-  integration: 'integration',
-  softening: 'softening',
-  dusk: 'dusk',
-};
-
-function coverKindFor(theme: string | undefined): CoverKind {
-  if (!theme) return 'grounding';
-  return THEME_TO_COVER[theme] ?? 'grounding';
-}
-
-function courseToLibrary(course: Course, meditationsById: Map<string, Meditation>): LibraryCourse {
+function courseToLibrary(
+  course: Course,
+  meditationsById: Map<string, Meditation>,
+  playedLessonIds: ReadonlySet<string>,
+  locked: boolean,
+): LibraryCourse {
   const total = course.meditationIds.length;
   const firstMeditation = course.meditationIds.length > 0
     ? meditationsById.get(course.meditationIds[0])
     : undefined;
-  const kind = coverKindFor(firstMeditation?.theme ?? course.id);
+  const kind = coverKindForTheme(firstMeditation?.theme ?? course.id);
   return {
     id: course.id,
     title: course.title,
     meta: `${total} lesson${total === 1 ? '' : 's'}`,
     kind,
-    done: 0,
+    done: countDoneInCourse(course.meditationIds, playedLessonIds),
     total,
+    locked,
   };
 }
 
@@ -51,7 +53,7 @@ function singleToLibrary(m: Meditation): LibrarySingle {
     id: m.id,
     title: m.title,
     duration: `${minutes} min`,
-    kind: coverKindFor(m.theme),
+    kind: coverKindForTheme(m.theme),
   };
 }
 
@@ -62,6 +64,11 @@ export default function LibraryRoute() {
   const coursesResult = useCourses();
   const meditationsResult = useMeditations();
   const singlesResult = useSingleMeditations();
+  const playedResult = usePlayedLessonIdsCtx();
+  const playedLessonIds = useMemo<ReadonlySet<string>>(
+    () => (playedResult.status === 'ready' ? playedResult.data : new Set<string>()),
+    [playedResult],
+  );
 
   const meditationsById = useMemo(() => {
     const map = new Map<string, Meditation>();
@@ -71,14 +78,17 @@ export default function LibraryRoute() {
     return map;
   }, [meditationsResult]);
 
-  // Gate the live catalog uniformly on courses + meditations + singles
-  // all being ready. Until then, both surfaces fall through to the
-  // sample catalog so the screen never displays a half-real, half-sample
-  // mix that would let the user tap a sample id and confuse the player.
+  // Gate the live catalog uniformly on courses + meditations + singles +
+  // the user's played-set being available. Until then, surfaces fall
+  // through to the sample catalog so the screen never displays a
+  // half-real, half-sample mix that would let the user tap a sample id
+  // and confuse the player. If the reflections query errors, we still
+  // proceed with an empty played set so browsing remains usable.
   const liveCatalogReady =
     coursesResult.status === 'ready' &&
     meditationsResult.status === 'ready' &&
-    singlesResult.status === 'ready';
+    singlesResult.status === 'ready' &&
+    playedResult.status !== 'loading';
 
   const libraryCourses = useMemo(() => {
     // Cover-kind derivation reads each course's first meditation theme
@@ -87,8 +97,18 @@ export default function LibraryRoute() {
     if (!liveCatalogReady || coursesResult.data.length === 0) {
       return undefined;
     }
-    return coursesResult.data.map((c) => courseToLibrary(c, meditationsById));
-  }, [liveCatalogReady, coursesResult, meditationsById]);
+    // Editorial `order` first (Foundations is order=0), publishedAt as
+    // tiebreak. Lets the content team curate the sequence explicitly
+    // without depending on the order docs were created in Firestore.
+    const ordered = sortCoursesForLibrary(coursesResult.data);
+    // Sequential progression — each course locks until the previous one
+    // is fully reflected on. computeCourseLocks returns a parallel
+    // boolean[] in the same order.
+    const locks = computeCourseLocks(ordered, playedLessonIds);
+    return ordered.map((c, i) =>
+      courseToLibrary(c, meditationsById, playedLessonIds, locks[i]),
+    );
+  }, [liveCatalogReady, coursesResult, meditationsById, playedLessonIds]);
 
   const librarySingles = useMemo(() => {
     if (!liveCatalogReady || singlesResult.status !== 'ready') {
@@ -97,24 +117,26 @@ export default function LibraryRoute() {
     return singlesResult.data.map(singleToLibrary);
   }, [liveCatalogReady, singlesResult]);
 
-  const nowPlayingSnapshot = usePlaybackStore((s) => s.nowPlaying);
-  const isStoreIsPlaying = usePlaybackStore((s) => s.isPlaying);
-  const playbackHydrated = usePlaybackStore((s) => s.hasHydrated);
-  const lastProgress = usePlaybackStore((s) => s.lastProgress);
+  const nowPlayingSnapshot = usePlaybackStore(selectNowPlaying);
+  const isStoreIsPlaying = usePlaybackStore(selectIsPlaying);
+  const hasActiveSession = usePlaybackStore(selectHasActiveSession);
+  const sessionMeta = usePlaybackStore(selectSessionMeta);
 
   const nowPlaying: LibraryNowPlaying | undefined = useMemo(() => {
-    if (!playbackHydrated || !nowPlayingSnapshot) return undefined;
-    const meta =
-      lastProgress > 0
-        ? `${nowPlayingSnapshot.meta} · ${remainingLabel(lastProgress, nowPlayingSnapshot.totalSeconds)}`
-        : nowPlayingSnapshot.meta;
+    if (!hasActiveSession || !nowPlayingSnapshot) return undefined;
+    // Wait for the played-set subscription before deciding whether to
+    // reserve scroll-bottom space — the empty-set fallback would
+    // otherwise cause a layout shift on cold start when the lesson
+    // turns out to be already reflected on. Mirrors MiniPlayerHost.
+    if (playedResult.status === 'loading') return undefined;
+    if (playedLessonIds.has(nowPlayingSnapshot.lessonId)) return undefined;
     return {
       title: nowPlayingSnapshot.title,
-      meta,
+      meta: sessionMeta,
       coverKind: nowPlayingSnapshot.coverKind,
       isPlaying: isStoreIsPlaying,
     };
-  }, [playbackHydrated, nowPlayingSnapshot, isStoreIsPlaying, lastProgress]);
+  }, [hasActiveSession, nowPlayingSnapshot, isStoreIsPlaying, sessionMeta, playedResult, playedLessonIds]);
 
   return (
     <Library
@@ -123,17 +145,6 @@ export default function LibraryRoute() {
       nowPlaying={nowPlaying}
       onOpenCourse={(id) => router.push(`/course/${id}`)}
       onOpenSingle={openPlayer}
-      onOpenMiniPlayer={() => {
-        if (playbackHydrated && nowPlayingSnapshot) openPlayer(nowPlayingSnapshot.lessonId);
-      }}
-      onToggleMiniPlayer={() => {
-        if (!playbackHydrated || !nowPlayingSnapshot) return;
-        if (playbackManager.currentLesson === nowPlayingSnapshot.lessonId) {
-          void playbackManager.toggle();
-        } else {
-          openPlayer(nowPlayingSnapshot.lessonId);
-        }
-      }}
     />
   );
 }

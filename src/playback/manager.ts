@@ -16,6 +16,7 @@ import {
   type SessionMetadata,
 } from '@feelingmindful/meditation-audio';
 import { usePlaybackStore, type NowPlayingSnapshot, type PlaybackState } from './store';
+import { playbackLog } from './log';
 
 const DEFAULT_AMBIENT_VOLUME = 0.3;
 
@@ -27,14 +28,14 @@ function clamp01(value: number): number {
 interface LoadArgs {
   lessonId: string;
   snapshot: NowPlayingSnapshot;
-  chunks: ReadonlyArray<ChunkSpec>;
+  chunks: readonly ChunkSpec[];
   targetDurationMs: number;
   metadata: SessionMetadata;
 }
 
 // Throttle lastProgress writes — the SDK fires progress at ~10Hz; we only
 // need to persist a value the user can resume from.
-const LAST_PROGRESS_WRITE_MS = 5_000;
+const LAST_PROGRESS_WRITE_MS = 5000;
 const SEEK_PROGRESS_SETTLE_MS = 750;
 
 class PlaybackManager {
@@ -58,11 +59,8 @@ class PlaybackManager {
     this.listenersAttached = true;
     MeditationAudio.addStateListener(({ state }) => {
       const next = state as PlaybackState;
-      Sentry.addBreadcrumb({
-        category: 'playback.state',
-        message: `state → ${next}`,
-        level: next === 'failed' ? 'error' : 'info',
-        data: { lessonId: this.currentLessonId },
+      playbackLog(next === 'failed' ? 'error' : 'info', `state → ${next}`, {
+        lessonId: this.currentLessonId,
       });
       usePlaybackStore.setState({
         playbackState: next,
@@ -97,6 +95,7 @@ class PlaybackManager {
     });
     MeditationAudio.addFinishedListener(() => {
       const finishedLessonId = this.currentLessonId;
+      playbackLog('info', 'finished', { lessonId: finishedLessonId });
       // Natural completion → wipe the persisted resume position for the
       // finished lesson so the Continue row offers a fresh start.
       // OTHER lessons' entries are untouched.
@@ -137,14 +136,11 @@ class PlaybackManager {
 
   async loadSession(args: LoadArgs): Promise<void> {
     this.attachListeners();
-    Sentry.addBreadcrumb({
-      category: 'playback',
-      message: 'loadSession',
-      data: {
-        lessonId: args.lessonId,
-        chunkCount: args.chunks.length,
-        targetDurationMs: args.targetDurationMs,
-      },
+    playbackLog('info', 'loadSession', {
+      lessonId: args.lessonId,
+      chunkCount: args.chunks.length,
+      targetDurationMs: args.targetDurationMs,
+      currentLessonId: this.currentLessonId,
     });
 
     // Wait for the persist middleware to finish reading AsyncStorage.
@@ -196,10 +192,10 @@ class PlaybackManager {
     this.lastProgressWriteAt = 0;
 
     try {
-      Sentry.addBreadcrumb({
-        category: 'playback',
-        message: 'prepare:start',
-        data: { lessonId: args.lessonId, shouldResume, resumeProgress },
+      playbackLog('info', 'prepare:start', {
+        lessonId: args.lessonId,
+        shouldResume,
+        resumeProgress,
       });
       await MeditationAudio.prepare(
         [...args.chunks],
@@ -208,15 +204,15 @@ class PlaybackManager {
       );
       if (this.loadGeneration !== loadGeneration || this.currentLessonId !== args.lessonId) return;
       this.isPrepared = true;
-      Sentry.addBreadcrumb({
-        category: 'playback',
-        message: 'prepare:ok',
-        data: { lessonId: args.lessonId },
-      });
+      playbackLog('info', 'prepare:ok', { lessonId: args.lessonId });
       if (shouldResume) {
         this.seek(persistedLastProgress);
       }
-    } catch (error) {
+    } catch (err) {
+      playbackLog('error', 'prepare:FAILED', {
+        lessonId: args.lessonId,
+        error: err instanceof Error ? err.message : String(err),
+      });
       if (this.loadGeneration !== loadGeneration) return;
       // A newer loadSession may have started between the prepare()
       // rejection and this catch block. Only clean up state if our
@@ -226,7 +222,7 @@ class PlaybackManager {
       if (this.currentLessonId !== args.lessonId) return;
       // Surface the failure to Sentry — every silent catch here was
       // making playback errors invisible in production.
-      Sentry.captureException(error, {
+      Sentry.captureException(err, {
         tags: { area: 'playback', stage: 'prepare' },
         extra: {
           lessonId: args.lessonId,

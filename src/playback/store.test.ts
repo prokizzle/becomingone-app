@@ -43,7 +43,7 @@ describe('formatClock', () => {
   });
 
   it('handles NaN by clamping', () => {
-    expect(formatClock(NaN)).toBe('0:00');
+    expect(formatClock(Number.NaN)).toBe('0:00');
   });
 });
 
@@ -73,13 +73,13 @@ describe('remainingLabel', () => {
   });
 
   it('handles NaN fraction', () => {
-    const label = remainingLabel(NaN, 300);
+    const label = remainingLabel(Number.NaN, 300);
     // Number.isFinite guard returns 0 for NaN inputs
     expect(label).toBe('0:00 left');
   });
 
   it('handles NaN total', () => {
-    const label = remainingLabel(0.5, NaN);
+    const label = remainingLabel(0.5, Number.NaN);
     // Number.isFinite guard in remainingLabel returns 0 for NaN totalSeconds
     expect(label).toBe('0:00 left');
   });
@@ -113,7 +113,7 @@ describe('clampProgress', () => {
   });
 
   it('returns 0 for NaN', () => {
-    expect(clampProgress(NaN)).toBe(0);
+    expect(clampProgress(Number.NaN)).toBe(0);
   });
 
   it('clamps Infinity to 1 (Math.min(1, Infinity) === 1)', () => {
@@ -172,8 +172,26 @@ describe('migrateNowPlaying', () => {
     expect(migrateNowPlaying({ lessonId: 'L1', title: 'T', coverKind: 'hero' })).toBeNull();
   });
 
-  it('returns null when coverKind is missing', () => {
-    expect(migrateNowPlaying({ lessonId: 'L1', title: 'T', meta: 'M' })).toBeNull();
+  it('defaults coverKind to grounding when missing', () => {
+    expect(migrateNowPlaying({ lessonId: 'L1', title: 'T', meta: 'M' })).toEqual({
+      lessonId: 'L1',
+      title: 'T',
+      meta: 'M',
+      coverKind: 'grounding',
+      totalSeconds: 0,
+    });
+  });
+
+  it('defaults coverKind to grounding when value is not a known CoverKind', () => {
+    expect(
+      migrateNowPlaying({ lessonId: 'L1', title: 'T', meta: 'M', coverKind: 'futureKind' }),
+    ).toEqual({
+      lessonId: 'L1',
+      title: 'T',
+      meta: 'M',
+      coverKind: 'grounding',
+      totalSeconds: 0,
+    });
   });
 
   it('returns snapshot with all fields present', () => {
@@ -209,7 +227,7 @@ describe('migrateNowPlaying', () => {
       title: 'T',
       meta: 'M',
       coverKind: 'hero',
-      totalSeconds: NaN,
+      totalSeconds: Number.NaN,
     });
     expect(result?.totalSeconds).toBe(0);
   });
@@ -250,7 +268,7 @@ describe('migrateLastProgressByLesson', () => {
   });
 
   it('filters out NaN values', () => {
-    expect(migrateLastProgressByLesson({ 'lesson-1': NaN })).toEqual({});
+    expect(migrateLastProgressByLesson({ 'lesson-1': Number.NaN })).toEqual({});
   });
 
   it('filters out negative values', () => {
@@ -378,7 +396,7 @@ describe('migratePlaybackState', () => {
   it('clamps invalid lastProgress', () => {
     const result = migratePlaybackState({
       nowPlaying: { lessonId: 'L1', title: 'T', meta: 'M', coverKind: 'hero' },
-      lastProgress: NaN,
+      lastProgress: Number.NaN,
       lastProgressByLesson: {},
     });
     expect(result.lastProgress).toBe(0);
@@ -388,7 +406,7 @@ describe('migratePlaybackState', () => {
     const result = migratePlaybackState({
       nowPlaying: null,
       lastProgress: 0,
-      lastProgressByLesson: { 'bad': NaN, 'zero': 0, 'good': 0.5 },
+      lastProgressByLesson: { 'bad': Number.NaN, 'zero': 0, 'good': 0.5 },
     });
     expect(result.lastProgressByLesson).toEqual({ good: 0.5 });
   });

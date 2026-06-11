@@ -22,7 +22,8 @@
       "entitlements": {
         "com.apple.developer.healthkit": true,
         "com.apple.developer.healthkit.access": []
-      }
+      },
+      "appleTeamId": "W4MZM2YEAU"
     },
     "runtimeVersion": {
       "policy": "appVersion"

@@ -1,5 +1,7 @@
 
-import type { Async, CourseDetail, MeditationDetail } from './hooks';
+import type { Async } from './asyncResult';
+import type { CourseDetail } from './useCourseDetail';
+import type { MeditationDetail } from './useMeditationDetail';
 
 describe('Async<T> type (compile-time + runtime pattern)', () => {
   it('loading state has correct shape', () => {
@@ -123,7 +125,7 @@ describe('MeditationDetail type', () => {
 
 describe('firestore module exports (type-level smoke)', () => {
   it('ChunkFunction type accepts valid values', () => {
-    const funcs: Array<'intro' | 'body' | 'rescue' | 'closing'> = [
+    const funcs: ('intro' | 'body' | 'rescue' | 'closing')[] = [
       'intro', 'body', 'rescue', 'closing',
     ];
     expect(funcs).toHaveLength(4);

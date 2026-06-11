@@ -23,7 +23,7 @@ export function Welcome({ onBegin, onHaveAccount }: WelcomeProps) {
         <Cover kind="dusk" width="100%" height="100%" radius={0} />
         <LinearGradient
           colors={['rgba(41,31,25,0.15)', 'transparent', 'rgba(41,31,25,0.45)', 'rgba(41,31,25,0.82)']}
-          locations={[0, 0.30, 0.72, 1]}
+          locations={[0, 0.3, 0.72, 1]}
           style={StyleSheet.absoluteFill}
         />
       </View>

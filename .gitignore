@@ -45,3 +45,6 @@ yarn-error.*
 coverage/
 
 .cursor/
+
+# Claude Code per-user local overrides
+.claude/settings.local.json

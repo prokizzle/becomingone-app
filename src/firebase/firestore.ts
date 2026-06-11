@@ -43,9 +43,16 @@ export interface Chunk {
 export interface Course {
   id: string;
   title: string;
-  meditationIds: ReadonlyArray<string>;
+  meditationIds: readonly string[];
   description?: string;
   coverAsset?: string;
+  // Sort key — lower comes first when ordering the course list. Optional
+  // because legacy docs may not have it; unset values sort to the end.
+  order?: number;
+  // Server-set publish time. Library sorts oldest-first so users see
+  // foundational content before later releases. Optional because the
+  // type is a Firestore Timestamp and legacy docs may lack the field.
+  publishedAt?: FirebaseFirestoreTypes.Timestamp;
 }
 
 // ── collection refs ────────────────────────────────────────────────────
@@ -79,7 +86,7 @@ export async function getMeditation(meditationId: string): Promise<Meditation | 
   return documentExists(snap) ? ({ ...(snap.data() as Meditation), id: snap.id }) : null;
 }
 
-export async function getChunksForMeditation(meditationId: string): Promise<ReadonlyArray<Chunk>> {
+export async function getChunksForMeditation(meditationId: string): Promise<readonly Chunk[]> {
   const snap = await chunksCollection()
     .where('meditationId', '==', meditationId)
     .orderBy('order', 'asc')

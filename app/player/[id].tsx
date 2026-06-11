@@ -13,7 +13,14 @@ import {
 import { useMeditationDetail, getDownloadURL } from '../../src/firebase';
 import type { Chunk, ChunkFunction, Meditation } from '../../src/firebase';
 import { playbackManager } from '../../src/playback/manager';
+import { playbackLog } from '../../src/playback/log';
 import { usePlaybackStore } from '../../src/playback/store';
+import {
+  selectAmbientAvailable,
+  selectAmbientOn,
+  selectIsPlaying,
+  selectProgress,
+} from '../../src/playback/selectors';
 import {
   claimReflectionNavigation,
   releaseReflectionNavigation,
@@ -63,7 +70,7 @@ function coverKindFor(theme: string | undefined): CoverKind {
 
 function themeLabelFor(theme: string | undefined): string {
   if (!theme) return 'Meditation';
-  return THEME_TO_LABEL[theme] ?? theme.replace(/[-_]/g, ' ');
+  return THEME_TO_LABEL[theme] ?? theme.replaceAll(/[-_]/g, ' ');
 }
 
 function chunkToSegment(chunk: Chunk, state: ChunkState): ChunkSegment {
@@ -76,10 +83,10 @@ function chunkToSegment(chunk: Chunk, state: ChunkState): ChunkSegment {
 
 function mapToLesson(
   meditation: Meditation,
-  chunks: ReadonlyArray<Chunk>,
+  chunks: readonly Chunk[],
   targetDurationMs: number,
 ): LessonContent {
-  const segments: ReadonlyArray<ChunkSegment> = chunks.map((c, i) =>
+  const segments: readonly ChunkSegment[] = chunks.map((c, i) =>
     chunkToSegment(c, i === 0 ? 'current' : 'upcoming'),
   );
 
@@ -104,22 +111,58 @@ function mapToLesson(
 // Raw GCS URLs return 403 — they must be routed through the Firebase SDK to get a signed URL.
 const GCS_BUCKET_PREFIX = 'https://storage.googleapis.com/your-firebase-project.firebasestorage.app/';
 
+// Redact a URL for safe logging — strips query string + fragment so a
+// signed-download URL's access token never reaches device logs or any
+// remote log collector. Returns just origin + path.
+function redact(url: string): string {
+  const stripped = url.split(/[?#]/, 1)[0] ?? '';
+  return stripped || '[redacted]';
+}
+
 async function resolveChunkUrl(audioUrl: string): Promise<string> {
   // Already a signed download URL — use as-is.
-  if (/firebasestorage\.googleapis\.com/i.test(audioUrl)) return audioUrl;
+  if (/firebasestorage\.googleapis\.com/i.test(audioUrl)) {
+    playbackLog('info', 'resolveChunkUrl: passthrough signed (token redacted)');
+    return audioUrl;
+  }
   // Raw GCS URL — extract the storage path and sign it.
   if (audioUrl.startsWith(GCS_BUCKET_PREFIX)) {
-    return getDownloadURL(audioUrl.slice(GCS_BUCKET_PREFIX.length));
+    const path = audioUrl.slice(GCS_BUCKET_PREFIX.length);
+    playbackLog('info', 'resolveChunkUrl: GCS→sign', { path });
+    try {
+      const signed = await getDownloadURL(path);
+      playbackLog('info', 'resolveChunkUrl: GCS→signed OK', { url: redact(signed) });
+      return signed;
+    } catch (err) {
+      playbackLog('error', 'resolveChunkUrl: GCS→sign FAILED', {
+        path,
+        error: err instanceof Error ? err.message : String(err),
+      });
+      throw err;
+    }
   }
   // Bare storage path (or any other non-http value).
-  return getDownloadURL(audioUrl);
+  // Ambient assets often hit this path with paths that may not exist yet
+  // (e.g. ambient/rain-loop.mp3). The ambient effect catches and hides the toggle.
+  playbackLog('info', 'resolveChunkUrl: bare path→sign', { audioUrl });
+  try {
+    const signed = await getDownloadURL(audioUrl);
+    playbackLog('info', 'resolveChunkUrl: bare→signed OK', { url: redact(signed) });
+    return signed;
+  } catch (err) {
+    playbackLog('info', 'resolveChunkUrl: bare→sign FAILED (ok if ambient)', {
+      audioUrl,
+      error: String(err),
+    });
+    throw err;
+  }
 }
 
 function isUsableChunk(c: Chunk): boolean {
   return typeof c.audioUrl === 'string' && c.audioUrl.length > 0;
 }
 
-async function toChunkSpecs(chunks: ReadonlyArray<Chunk>): Promise<ChunkSpec[]> {
+async function toChunkSpecs(chunks: readonly Chunk[]): Promise<ChunkSpec[]> {
   // Drop chunks that are missing required fields OR whose audio URL
   // fails to resolve. Without per-chunk try/catch, a single malformed
   // Firestore doc or a Storage path that no longer exists would reject
@@ -127,6 +170,7 @@ async function toChunkSpecs(chunks: ReadonlyArray<Chunk>): Promise<ChunkSpec[]> 
   // back to the static demo for the entire session instead of just
   // missing that one chunk.
   const usable = chunks.filter(isUsableChunk);
+  playbackLog('info', 'toChunkSpecs: input', { total: chunks.length, usable: usable.length });
   const specs = await Promise.all(
     usable.map(async (c): Promise<ChunkSpec | null> => {
       try {
@@ -142,10 +186,12 @@ async function toChunkSpecs(chunks: ReadonlyArray<Chunk>): Promise<ChunkSpec[]> 
           durationMs: Math.round(c.duration * 1000),
           function: c.function,
         };
-      } catch (error) {
-        // Surface the failure — silent drops here were hiding the
-        // chunk-URL bug in production for weeks.
-        Sentry.captureException(error, {
+      } catch (err) {
+        playbackLog('error', 'toChunkSpecs: dropped chunk', {
+          chunkId: c.id,
+          error: err instanceof Error ? err.message : String(err),
+        });
+        Sentry.captureException(err, {
           tags: { area: 'playback', stage: 'resolve-chunk-url' },
           extra: { chunkId: c.id, audioUrl: c.audioUrl, meditationId: c.meditationId },
         });
@@ -161,7 +207,7 @@ export default function PlayerRoute() {
   const router = useRouter();
   const detail = useMeditationDetail(id);
 
-  const [chunkSpecs, setChunkSpecs] = useState<ReadonlyArray<ChunkSpec>>([]);
+  const [chunkSpecs, setChunkSpecs] = useState<readonly ChunkSpec[]>([]);
 
   // Use the global navigation guard (also called by the root layout's
   // finished-listener) as the single source of truth — when the user
@@ -182,20 +228,38 @@ export default function PlayerRoute() {
   };
 
   useEffect(() => {
+    playbackLog('info', 'detail effect', { id, status: detail.status });
     // Drop stale specs whenever the lesson id changes.
     setChunkSpecs([]);
-    if (detail.status !== 'ready') return;
+    if (detail.status !== 'ready') {
+      playbackLog('info', 'detail: not ready, returning');
+      return;
+    }
     // useMeditationDetail keeps the prior meditation in `detail.data`
     // until the next fetch resolves. Skip running toChunkSpecs on the
     // outgoing meditation — it would just be wasted async work that we
     // immediately discard once the fresh data lands.
-    if (detail.data.meditation.id !== id) return;
+    if (detail.data.meditation.id !== id) {
+      playbackLog('info', 'detail: id mismatch', {
+        routeId: id,
+        detailId: detail.data.meditation.id,
+      });
+      return;
+    }
+    playbackLog('info', 'detail: ready', {
+      chunks: detail.data.chunks.length,
+      meditationId: detail.data.meditation.id,
+    });
     let cancelled = false;
     (async () => {
       try {
         const specs = await toChunkSpecs(detail.data.chunks);
+        playbackLog('info', 'toChunkSpecs: done', { specs: specs.length });
         if (!cancelled) setChunkSpecs(specs);
-      } catch {
+      } catch (err) {
+        playbackLog('error', 'toChunkSpecs: threw', {
+          error: err instanceof Error ? err.message : String(err),
+        });
         if (!cancelled) setChunkSpecs([]);
       }
     })();
@@ -275,6 +339,7 @@ export default function PlayerRoute() {
   // no-ops if the SDK already has this lessonId loaded — relaunches +
   // re-opens via MiniPlayer reuse the same engine state.
   useEffect(() => {
+    playbackLog('info', 'loadSession gate', { hasId: !!id, hasLesson: !!lesson, specs: chunkSpecs.length });
     if (!id || !lesson || chunkSpecs.length === 0) return;
     void playbackManager.loadSession({
       lessonId: lesson.id,
@@ -295,10 +360,10 @@ export default function PlayerRoute() {
 
   // Mirror live SDK state into the UI by reading the store the manager
   // writes to.
-  const isPlaying = usePlaybackStore((s) => s.isPlaying);
-  const progress = usePlaybackStore((s) => s.progress);
-  const ambientAvailable = usePlaybackStore((s) => s.ambientAvailable);
-  const ambientOn = usePlaybackStore((s) => s.ambientOn);
+  const isPlaying = usePlaybackStore(selectIsPlaying);
+  const progress = usePlaybackStore(selectProgress);
+  const ambientAvailable = usePlaybackStore(selectAmbientAvailable);
+  const ambientOn = usePlaybackStore(selectAmbientOn);
 
   const playback: PlayerPlaybackController | undefined =
     chunkSpecs.length > 0

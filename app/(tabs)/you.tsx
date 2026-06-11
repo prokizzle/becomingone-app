@@ -16,9 +16,9 @@ function recordToDisplay(record: ReflectionRecord): Reflection {
   const body =
     safeBody.length > 0
       ? safeBody
-      : safeMoods.length > 0
+      : (safeMoods.length > 0
         ? safeMoods.join(', ')
-        : '—';
+        : '—');
   return {
     id: record.id,
     weekday: WEEKDAY_SHORT[date.getDay()],
@@ -29,7 +29,7 @@ function recordToDisplay(record: ReflectionRecord): Reflection {
 export default function YouRoute() {
   const reflectionsResult = useRecentReflections(5);
 
-  const reflections = useMemo<ReadonlyArray<Reflection> | undefined>(() => {
+  const reflections = useMemo<readonly Reflection[] | undefined>(() => {
     if (reflectionsResult.status !== 'ready') return undefined;
     return reflectionsResult.data.map(recordToDisplay);
   }, [reflectionsResult]);

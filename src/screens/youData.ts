@@ -18,7 +18,7 @@ export interface Reflection {
   body: string;
 }
 
-export const STATS: ReadonlyArray<Stat> = [
+export const STATS: readonly Stat[] = [
   { value: '12', label: 'day streak', icon: 'flame' },
   { value: '54', label: 'min / week', icon: 'clock' },
   { value: '4', label: 'parts met', icon: 'parts' },
@@ -33,7 +33,7 @@ const DONE_INDICES = new Set([
 ]);
 const TODAY_INDEX = 32;
 
-export function buildCalendar(): ReadonlyArray<ReadonlyArray<DayCell>> {
+export function buildCalendar(): readonly (readonly DayCell[])[] {
   return Array.from({ length: TOTAL_WEEKS }).map((_, wi) =>
     Array.from({ length: DAYS_PER_WEEK }).map((_, di) => {
       const idx = wi * DAYS_PER_WEEK + di;
@@ -46,7 +46,7 @@ export function buildCalendar(): ReadonlyArray<ReadonlyArray<DayCell>> {
   );
 }
 
-export const RECENT_REFLECTIONS: ReadonlyArray<Reflection> = [
+export const RECENT_REFLECTIONS: readonly Reflection[] = [
   { id: 'tue', weekday: 'Tue', body: 'Settled, and a little tender' },
   { id: 'mon', weekday: 'Mon', body: 'Foggy at first, then clearer' },
   { id: 'sat', weekday: 'Sat', body: 'Tired — kept it short' },

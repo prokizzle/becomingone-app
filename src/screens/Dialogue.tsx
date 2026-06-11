@@ -17,7 +17,7 @@ import { SAMPLE_THREAD, BODY_LOCATIONS, type GuideMessage, type Message, type Sp
 interface DialogueProps {
   title?: string;
   elapsedLabel?: string;
-  thread?: ReadonlyArray<Message>;
+  thread?: readonly Message[];
   onClose?: () => void;
   onSendChip?: (location: string) => void;
   onMicPress?: () => void;

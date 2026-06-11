@@ -7,18 +7,18 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import 'react-native-reanimated';
 
 import { BO } from '../src/theme/tokens';
-import { ensureAnonymousAuth } from '../src/firebase';
+import { ensureAnonymousAuth, PlayedLessonIdsProvider } from '../src/firebase';
 import { playbackManager } from '../src/playback/manager';
 import { claimReflectionNavigation, resetReflectionNavigation } from '../src/navigation/reflectionGuard';
 
 Sentry.init({
   dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
   // Full tracing sample rate during initial rollout — reduce once baseline is established.
-  tracesSampleRate: 1.0,
+  tracesSampleRate: 1,
   // Replay only on error sessions so we can see what led to a crash.
   _experiments: {
     replaysSessionSampleRate: 0,
-    replaysOnErrorSampleRate: 1.0,
+    replaysOnErrorSampleRate: 1,
   },
   // Disable in local dev; all events go to Sentry production project.
   enabled: !__DEV__,
@@ -120,6 +120,7 @@ function RootLayout() {
   return (
     <Sentry.TouchEventBoundary>
       <SafeAreaProvider>
+        <PlayedLessonIdsProvider>
         <ThemeProvider value={WarmTheme}>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: BO.bg } }}>
             <Stack.Screen name="onboarding" />
@@ -138,6 +139,7 @@ function RootLayout() {
             <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
           </Stack>
         </ThemeProvider>
+        </PlayedLessonIdsProvider>
       </SafeAreaProvider>
     </Sentry.TouchEventBoundary>
   );

@@ -17,7 +17,7 @@ export default function ReflectionRoute() {
     }
   };
 
-  const handleSave = (payload: { body: string; moods: ReadonlyArray<string> }) => {
+  const handleSave = (payload: { body: string; moods: readonly string[] }) => {
     // Fire-and-forget. Reflection dismisses immediately; a write
     // failure surfaces in Crashlytics / console, not as a blocking
     // modal — the user should never be stuck on a save error after a

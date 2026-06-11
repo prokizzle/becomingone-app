@@ -37,7 +37,7 @@ export function Intentions({ initialSelected, hasBeenTouched, onContinue, onSkip
       <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 22 }]}>
         <View style={styles.topBar}>
           <Text style={styles.step}>Step 4 of 6</Text>
-          <Pressable accessibilityRole="link" onPress={() => onSkip?.(Array.from(selected))}>
+          <Pressable accessibilityRole="link" onPress={() => onSkip?.([...selected])}>
             <Text style={styles.skipLabel}>Skip</Text>
           </Pressable>
         </View>
@@ -89,7 +89,7 @@ export function Intentions({ initialSelected, hasBeenTouched, onContinue, onSkip
 
         <View style={styles.footer}>
           <Dots total={6} active={3} />
-          <PrimaryButton onPress={() => onContinue(Array.from(selected))} style={{ marginTop: 20 }}>
+          <PrimaryButton onPress={() => onContinue([...selected])} style={{ marginTop: 20 }}>
             Continue
           </PrimaryButton>
         </View>

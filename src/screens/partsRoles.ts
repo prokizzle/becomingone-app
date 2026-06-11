@@ -4,15 +4,20 @@ export type IFSRole = 'Manager' | 'Exile' | 'Firefighter' | 'Self';
 
 export function roleColor(role: IFSRole): string {
   switch (role) {
-    case 'Manager':
+    case 'Manager': {
       return BO.manager;
-    case 'Exile':
+    }
+    case 'Exile': {
       return BO.exile;
-    case 'Firefighter':
+    }
+    case 'Firefighter': {
       return BO.firefighter;
-    case 'Self':
+    }
+    case 'Self': {
       return BO.self;
-    default:
+    }
+    default: {
       return BO.primary;
+    }
   }
 }

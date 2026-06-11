@@ -3,7 +3,8 @@
 // no real backdrop blur (RN ships none in core).
 
 import { Pressable, StyleSheet } from 'react-native';
-import { Icon, IconName } from './Icon';
+import type { IconName } from './Icon';
+import { Icon } from './Icon';
 
 export interface GlassButtonProps {
   name: IconName;

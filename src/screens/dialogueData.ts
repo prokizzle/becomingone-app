@@ -16,7 +16,7 @@ export interface YouMessage {
 
 export type Message = GuideMessage | YouMessage;
 
-export const SAMPLE_THREAD: ReadonlyArray<Message> = [
+export const SAMPLE_THREAD: readonly Message[] = [
   {
     id: 'g1',
     speaker: 'guide',

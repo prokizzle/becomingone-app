@@ -12,7 +12,7 @@ export const ROLES: Role[] = [
   { name: 'Exile', sub: 'young · tender', color: BO.exile },
 ];
 
-export const ROLE_POSITIONS: Array<[number, number]> = [
+export const ROLE_POSITIONS: [number, number][] = [
   [74, 58],
   [180, 44],
   [286, 58],
