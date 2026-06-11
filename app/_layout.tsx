@@ -24,6 +24,14 @@ Sentry.init({
   enabled: !__DEV__,
 });
 
+// One-shot wiring check — confirms the SDK actually reached Sentry. The
+// breadcrumb tagged with the build number makes it obvious in the UI which
+// install fired it. Remove once we see events landing reliably.
+Sentry.captureMessage('app-launch', {
+  level: 'info',
+  tags: { area: 'startup' },
+});
+
 export {
   // Catch any errors thrown by the Layout component.
   ErrorBoundary,

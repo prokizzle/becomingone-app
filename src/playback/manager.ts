@@ -9,6 +9,7 @@
 // playing, the Library MiniPlayer can pause without reopening the
 // player, and the Home Continue row is a re-bind point, not a re-mount.
 
+import * as Sentry from '@sentry/react-native';
 import {
   MeditationAudio,
   type ChunkSpec,
@@ -57,6 +58,12 @@ class PlaybackManager {
     this.listenersAttached = true;
     MeditationAudio.addStateListener(({ state }) => {
       const next = state as PlaybackState;
+      Sentry.addBreadcrumb({
+        category: 'playback.state',
+        message: `state → ${next}`,
+        level: next === 'failed' ? 'error' : 'info',
+        data: { lessonId: this.currentLessonId },
+      });
       usePlaybackStore.setState({
         playbackState: next,
         isPlaying: next === 'playing',
@@ -130,6 +137,15 @@ class PlaybackManager {
 
   async loadSession(args: LoadArgs): Promise<void> {
     this.attachListeners();
+    Sentry.addBreadcrumb({
+      category: 'playback',
+      message: 'loadSession',
+      data: {
+        lessonId: args.lessonId,
+        chunkCount: args.chunks.length,
+        targetDurationMs: args.targetDurationMs,
+      },
+    });
 
     // Wait for the persist middleware to finish reading AsyncStorage.
     // Without this, a cold-launch tap on the Continue row reads the
@@ -180,6 +196,11 @@ class PlaybackManager {
     this.lastProgressWriteAt = 0;
 
     try {
+      Sentry.addBreadcrumb({
+        category: 'playback',
+        message: 'prepare:start',
+        data: { lessonId: args.lessonId, shouldResume, resumeProgress },
+      });
       await MeditationAudio.prepare(
         [...args.chunks],
         args.targetDurationMs,
@@ -187,10 +208,15 @@ class PlaybackManager {
       );
       if (this.loadGeneration !== loadGeneration || this.currentLessonId !== args.lessonId) return;
       this.isPrepared = true;
+      Sentry.addBreadcrumb({
+        category: 'playback',
+        message: 'prepare:ok',
+        data: { lessonId: args.lessonId },
+      });
       if (shouldResume) {
         this.seek(persistedLastProgress);
       }
-    } catch {
+    } catch (error) {
       if (this.loadGeneration !== loadGeneration) return;
       // A newer loadSession may have started between the prepare()
       // rejection and this catch block. Only clean up state if our
@@ -198,6 +224,17 @@ class PlaybackManager {
       // (stopAmbientLayer, setState) would clobber the concurrent
       // session's audio / store state.
       if (this.currentLessonId !== args.lessonId) return;
+      // Surface the failure to Sentry — every silent catch here was
+      // making playback errors invisible in production.
+      Sentry.captureException(error, {
+        tags: { area: 'playback', stage: 'prepare' },
+        extra: {
+          lessonId: args.lessonId,
+          chunkCount: args.chunks.length,
+          targetDurationMs: args.targetDurationMs,
+          firstChunkUrl: args.chunks[0]?.url,
+        },
+      });
       this.currentLessonId = null;
       // Stop the ambient player for the dead session, but keep the URL
       // + isAvailable flag intact — those are set independently via

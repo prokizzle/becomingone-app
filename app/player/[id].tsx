@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ChunkSpec } from '@feelingmindful/meditation-audio';
@@ -129,15 +130,25 @@ async function toChunkSpecs(chunks: ReadonlyArray<Chunk>): Promise<ChunkSpec[]> 
   const specs = await Promise.all(
     usable.map(async (c): Promise<ChunkSpec | null> => {
       try {
+        const url = await resolveChunkUrl(c.audioUrl);
+        Sentry.addBreadcrumb({
+          category: 'playback',
+          message: 'chunk:resolved',
+          data: { chunkId: c.id, order: c.order, function: c.function },
+        });
         return {
           id: c.id,
-          url: await resolveChunkUrl(c.audioUrl),
+          url,
           durationMs: Math.round(c.duration * 1000),
           function: c.function,
         };
-      } catch {
-        // Silent drop — Crashlytics / Sentry already captures the
-        // underlying Storage error upstream.
+      } catch (error) {
+        // Surface the failure — silent drops here were hiding the
+        // chunk-URL bug in production for weeks.
+        Sentry.captureException(error, {
+          tags: { area: 'playback', stage: 'resolve-chunk-url' },
+          extra: { chunkId: c.id, audioUrl: c.audioUrl, meditationId: c.meditationId },
+        });
         return null;
       }
     }),
