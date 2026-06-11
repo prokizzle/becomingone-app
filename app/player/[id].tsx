@@ -96,8 +96,21 @@ function mapToLesson(
   };
 }
 
+// Chunks in Firestore may store either:
+//   (a) a signed Firebase Storage download URL  → firebasestorage.googleapis.com/...?token=...
+//   (b) a raw GCS URL                           → storage.googleapis.com/<bucket>/<path>
+//   (c) a bare storage path                     → meditations/chunks/...
+// Raw GCS URLs return 403 — they must be routed through the Firebase SDK to get a signed URL.
+const GCS_BUCKET_PREFIX = 'https://storage.googleapis.com/your-firebase-project.firebasestorage.app/';
+
 async function resolveChunkUrl(audioUrl: string): Promise<string> {
-  if (/^https?:\/\//i.test(audioUrl)) return audioUrl;
+  // Already a signed download URL — use as-is.
+  if (/firebasestorage\.googleapis\.com/i.test(audioUrl)) return audioUrl;
+  // Raw GCS URL — extract the storage path and sign it.
+  if (audioUrl.startsWith(GCS_BUCKET_PREFIX)) {
+    return getDownloadURL(audioUrl.slice(GCS_BUCKET_PREFIX.length));
+  }
+  // Bare storage path (or any other non-http value).
   return getDownloadURL(audioUrl);
 }
 
