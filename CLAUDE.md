@@ -82,6 +82,8 @@ Both live under `packages/` and are linked via `file:` in `package.json`. Metro 
 
 Each package has a Tuist `Project.swift` + `Tests/` directory for fast on-simulator Swift unit testing without the full Expo app build. Pure helpers are deliberately extracted out of the ExpoModulesCore/LNPopupController-coupled bridge files (`MeditationAudioWireFormat.swift`, `PopupRootResolver.swift`) so production code and the standalone Tuist test target share the same code path — keep new pure logic in those namespaces.
 
+Both packages also ship an `android/` Kotlin implementation (package `expo.modules.{meditationaudio,meditationpopup}`) matching the same `src/` JS contract: meditation-audio uses Media3/ExoPlayer (`ConcatenatingMediaSource2` + `SilenceMediaSource` for the composed timeline), a foreground `MediaSessionService`, AES-256-GCM encrypted cache (AndroidKeyStore), and Health Connect `MindfulnessSessionRecord` for mindful minutes; meditation-popup hosts the RN bar/sheet components via `ReactHost.createSurface` inside a `BottomSheetBehavior`. The same pure-helper discipline applies — pure logic (`WireFormat`, `ComposedTimeline`, `PlaybackState`, `PopupRootResolver`) lives in plain Kotlin with JVM JUnit tests under `android/src/test/`, mirroring the Tuist tests. Health Connect forces app `android.minSdkVersion` ≥ 26 (set in `app.json` build-properties). Design notes: `docs/plans/2026-06-19-android-native-modules-design.md`.
+
 ## Key patterns
 
 - Screens are presentational — they receive data/functions as props and own no side effects. Routes fetch data via hooks and pass it down.
