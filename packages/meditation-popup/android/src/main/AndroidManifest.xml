@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The popup hosts RN surfaces inside the host Activity's content view; it
+       needs no permissions or components of its own. -->
+</manifest>
