@@ -1,0 +1,39 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+  <!-- Mindful-minutes parity with iOS HealthKit (HKMindfulSession). -->
+  <uses-permission android:name="android.permission.health.READ_MINDFULNESS" />
+  <uses-permission android:name="android.permission.health.WRITE_MINDFULNESS" />
+
+  <!-- Required on API 30+ so HealthConnectClient.getSdkStatus can see the
+       Health Connect package. -->
+  <queries>
+    <package android:name="com.google.android.apps.healthdata" />
+  </queries>
+
+  <!-- NOTE: Health Connect's permission flow also needs the HOST APP to declare
+       an Activity that handles androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE
+       (privacy-policy screen) and, on Android 14+, an <activity-alias> with the
+       VIEW_PERMISSION_USAGE / HEALTH_PERMISSIONS intent-filter. Those belong on
+       the app's MainActivity (add via an Expo config plugin), not this library
+       manifest. See docs/plans/2026-06-19-android-native-modules-design.md. -->
+
+
+  <application>
+    <!-- Media3 foreground MediaSession host for background playback +
+         lock-screen / Bluetooth transport controls. -->
+    <service
+      android:name="expo.modules.meditationaudio.PlaybackService"
+      android:exported="false"
+      android:foregroundServiceType="mediaPlayback">
+      <intent-filter>
+        <action android:name="androidx.media3.session.MediaSessionService" />
+      </intent-filter>
+    </service>
+  </application>
+
+</manifest>

@@ -1,0 +1,34 @@
+apply plugin: 'expo-module-gradle-plugin'
+
+group = 'expo.modules.meditationaudio'
+version = '0.1.0'
+
+android {
+  namespace 'expo.modules.meditationaudio'
+  defaultConfig {
+    // Health Connect's connect-client artifact requires minSdk 26. The host
+    // app's android.minSdkVersion must therefore be >= 26 (set via
+    // expo-build-properties in app.json). RN 0.85's default is 24.
+    minSdkVersion 26
+  }
+}
+
+dependencies {
+  // Media3 / ExoPlayer — composed playback + background MediaSession.
+  def media3Version = '1.5.1'
+  implementation "androidx.media3:media3-exoplayer:$media3Version"
+  implementation "androidx.media3:media3-session:$media3Version"
+  implementation "androidx.media3:media3-common:$media3Version"
+  implementation "androidx.media3:media3-datasource:$media3Version"
+
+  // Mindful-minutes parity with iOS HealthKit. MindfulnessSessionRecord +
+  // FEATURE_MINDFULNESS_SESSION + the Metadata factory methods all require
+  // connect-client >= 1.1.0-rc01 (MindfulnessSessionRecord did NOT exist in the
+  // 1.1.0-alpha line). 1.2.0-alpha04 is the latest published line on Google
+  // Maven and is what we pin.
+  implementation 'androidx.health.connect:connect-client:1.2.0-alpha04'
+
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
+
+  testImplementation 'junit:junit:4.13.2'
+}
