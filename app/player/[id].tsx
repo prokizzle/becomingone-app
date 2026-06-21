@@ -4,14 +4,12 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import type { ChunkSpec } from '@feelingmindful/meditation-audio';
 import {
   Player,
-  type ChunkSegment,
-  type ChunkState,
   type LessonContent,
   type PlayerAmbientController,
   type PlayerPlaybackController,
 } from '../../src/screens/Player';
 import { useMeditationDetail, getDownloadURL } from '../../src/firebase';
-import type { Chunk, ChunkFunction, Meditation } from '../../src/firebase';
+import type { Chunk, Meditation } from '../../src/firebase';
 import { playbackManager } from '../../src/playback/manager';
 import { playbackLog } from '../../src/playback/log';
 import { usePlaybackStore } from '../../src/playback/store';
@@ -51,13 +49,6 @@ const THEME_TO_LABEL: Record<string, string> = {
   dusk: 'Dusk',
 };
 
-const FUNCTION_LABEL: Record<ChunkFunction, string> = {
-  intro: 'Intro',
-  body: 'Body',
-  rescue: 'Rescue',
-  closing: 'Close',
-};
-
 const DEFAULT_TARGET_DURATION_MS = 10 * 60 * 1000;
 
 const DEFAULT_AMBIENT_PATH: string | undefined = 'ambient/rain-loop.mp3';
@@ -73,23 +64,7 @@ function themeLabelFor(theme: string | undefined): string {
   return THEME_TO_LABEL[theme] ?? theme.replaceAll(/[-_]/g, ' ');
 }
 
-function chunkToSegment(chunk: Chunk, state: ChunkState): ChunkSegment {
-  return {
-    id: chunk.id,
-    label: FUNCTION_LABEL[chunk.function],
-    state,
-  };
-}
-
-function mapToLesson(
-  meditation: Meditation,
-  chunks: readonly Chunk[],
-  targetDurationMs: number,
-): LessonContent {
-  const segments: readonly ChunkSegment[] = chunks.map((c, i) =>
-    chunkToSegment(c, i === 0 ? 'current' : 'upcoming'),
-  );
-
+function mapToLesson(meditation: Meditation, targetDurationMs: number): LessonContent {
   return {
     id: meditation.id,
     eyebrow: 'Now Playing',
@@ -100,7 +75,6 @@ function mapToLesson(
     mantra: meditation.mantra ?? '',
     elapsedSeconds: 0,
     totalSeconds: Math.max(1, Math.round(targetDurationMs / 1000)),
-    chunks: segments,
   };
 }
 
@@ -303,17 +277,8 @@ export default function PlayerRoute() {
   const lesson = useMemo<LessonContent | undefined>(() => {
     if (detail.status !== 'ready') return undefined;
     if (detail.data.meditation.id !== id) return undefined;
-    // Derive display segments from the chunkSpecs the SDK will actually
-    // play (post URL-resolution filtering), not the raw Firestore list.
-    // Otherwise the Chunks row can show pills that the SDK dropped
-    // because their Storage URL failed to resolve.
-    const specIds = new Set(chunkSpecs.map((s) => s.id));
-    const displayChunks =
-      chunkSpecs.length > 0
-        ? detail.data.chunks.filter((c) => specIds.has(c.id))
-        : detail.data.chunks.filter(isUsableChunk);
-    return mapToLesson(detail.data.meditation, displayChunks, targetDurationMs);
-  }, [id, detail, chunkSpecs, targetDurationMs]);
+    return mapToLesson(detail.data.meditation, targetDurationMs);
+  }, [id, detail, targetDurationMs]);
 
   const sessionMetadata = useMemo(
     () => ({

@@ -15,16 +15,7 @@ import { PlayerHero } from './player/PlayerHero';
 import { AmbientToggle } from './player/AmbientToggle';
 import { Scrubber } from './player/Scrubber';
 import { TransportControls } from './player/TransportControls';
-import { ChunksRow } from './player/ChunksRow';
 import { EndSessionButton } from './player/EndSessionButton';
-
-export type ChunkState = 'done' | 'current' | 'upcoming';
-
-export interface ChunkSegment {
-  id: string;
-  label: string;
-  state: ChunkState;
-}
 
 export interface LessonContent {
   id: string;
@@ -37,7 +28,6 @@ export interface LessonContent {
   mantra: string;
   elapsedSeconds: number;
   totalSeconds: number;
-  chunks: readonly ChunkSegment[];
 }
 
 // Static Foundations · Lesson 4 content per design. Real lookup via lessonId
@@ -53,13 +43,6 @@ const LESSON_FALLBACK: LessonContent = {
     '“Behind every protector is a part that’s been working hard to keep you safe.”',
   elapsedSeconds: 4 * 60 + 48,
   totalSeconds: 14 * 60,
-  chunks: [
-    { id: 'intro', label: 'Intro', state: 'done' },
-    { id: 'settle', label: 'Settle', state: 'done' },
-    { id: 'silence', label: 'Silence', state: 'current' },
-    { id: 'guide', label: 'Guide', state: 'upcoming' },
-    { id: 'close', label: 'Close', state: 'upcoming' },
-  ],
 };
 
 export interface PlayerPlaybackController {
@@ -141,8 +124,6 @@ export function Player({
         />
 
         <TransportControls isPlaying={isPlaying} onTogglePlay={handleTogglePlay} />
-
-        <ChunksRow chunks={lesson.chunks} />
 
         <View style={{ flex: 1 }} />
 
