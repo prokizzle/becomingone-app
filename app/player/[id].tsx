@@ -242,18 +242,46 @@ export default function PlayerRoute() {
     };
   }, [id, detail]);
 
-  const targetDurationMs = DEFAULT_TARGET_DURATION_MS;
+  // Compose to the meditation's own audio length (raw seconds) so the scrubber
+  // total and session length match the actual content instead of a flat
+  // 10-minute default. Falls back to summing chunk durations, then to the
+  // default when no data. (A future per-user "session length" preference would
+  // override this to pad inter-chunk silence to a target longer than raw audio.)
+  const targetDurationMs = useMemo(() => {
+    if (detail.status !== 'ready' || detail.data.meditation.id !== id) {
+      return DEFAULT_TARGET_DURATION_MS;
+    }
+    const rawSeconds =
+      detail.data.meditation.duration > 0
+        ? detail.data.meditation.duration
+        : detail.data.chunks.reduce((sum, c) => sum + (c.duration || 0), 0);
+    return rawSeconds > 0 ? Math.round(rawSeconds * 1000) : DEFAULT_TARGET_DURATION_MS;
+  }, [id, detail]);
+
+  // Per-meditation ambient soundscape, falling back to the app default when the
+  // meditation doc doesn't specify one.
+  const ambientPath: string | undefined =
+    detail.status === 'ready' && detail.data.meditation.id === id
+      ? (detail.data.meditation.ambientUrl ?? DEFAULT_AMBIENT_PATH)
+      : DEFAULT_AMBIENT_PATH;
+  const ambientLabel =
+    (detail.status === 'ready' && detail.data.meditation.id === id
+      ? detail.data.meditation.ambientLabel
+      : undefined) ?? DEFAULT_AMBIENT_LABEL;
 
   const [ambientResolvedUrl, setAmbientResolvedUrl] = useState<string | null | undefined>(undefined);
   useEffect(() => {
-    if (!DEFAULT_AMBIENT_PATH) {
+    // Clear any prior lesson's resolved ambient while the new path resolves, so
+    // the publish effect can't re-push a stale URL on navigation.
+    setAmbientResolvedUrl(undefined);
+    if (!ambientPath) {
       setAmbientResolvedUrl(null);
       return;
     }
     let cancelled = false;
     (async () => {
       try {
-        const url = await resolveChunkUrl(DEFAULT_AMBIENT_PATH);
+        const url = await resolveChunkUrl(ambientPath);
         if (!cancelled) setAmbientResolvedUrl(url);
       } catch {
         if (!cancelled) setAmbientResolvedUrl(null);
@@ -262,17 +290,18 @@ export default function PlayerRoute() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, ambientPath]);
 
-  // Push the ambient URL into the manager whenever it resolves; the
-  // manager hides it from the UI until the URL is set. Include `id` so
-  // a reused Player route re-publishes after loadSession swaps lessons
-  // (ambient resolve effect only ran once when deps were []).
+  // Push the ambient URL into the manager whenever it resolves; the manager
+  // hides it from the UI until the URL is set. Keyed only on the resolved URL —
+  // the resolve effect above re-runs per lesson (clearing to undefined first),
+  // so this fires on every real change without republishing a stale URL on a
+  // bare `id` change.
   useEffect(() => {
     if (ambientResolvedUrl !== undefined) {
       playbackManager.setAmbientUrl(ambientResolvedUrl);
     }
-  }, [ambientResolvedUrl, id]);
+  }, [ambientResolvedUrl]);
 
   const lesson = useMemo<LessonContent | undefined>(() => {
     if (detail.status !== 'ready') return undefined;
@@ -347,7 +376,7 @@ export default function PlayerRoute() {
   const ambient: PlayerAmbientController | undefined = ambientAvailable
     ? {
         isOn: ambientOn,
-        label: DEFAULT_AMBIENT_LABEL,
+        label: ambientLabel,
         onToggle: () => {
           void playbackManager.ambientToggle();
         },

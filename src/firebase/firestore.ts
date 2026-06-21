@@ -26,6 +26,12 @@ export interface Meditation {
   mantra?: string;
   // Optional author / teacher display name. Defaults to the BO brand.
   author?: string;
+  // Optional per-meditation ambient soundscape. `ambientUrl` is a Storage
+  // path or signed/raw URL (resolved the same way as chunk audio);
+  // `ambientLabel` is the user-facing toggle name (e.g. "Rain", "River").
+  // Both fall back to the app default when absent.
+  ambientUrl?: string;
+  ambientLabel?: string;
 }
 
 export interface Chunk {
