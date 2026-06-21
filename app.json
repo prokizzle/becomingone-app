@@ -29,6 +29,8 @@
       "policy": "appVersion"
     },
     "android": {
+      "googleServicesFile": "./google-services.json",
+      "package": "com.feelingmindful.becomingone",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon.png",
         "backgroundImage": "./assets/android-icon.png",
