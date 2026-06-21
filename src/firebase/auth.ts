@@ -6,6 +6,11 @@
 import { useEffect, useState } from 'react';
 import auth, { type FirebaseAuthTypes } from '@react-native-firebase/auth';
 
+// NB: expo-apple-authentication / expo-crypto / google-signin are imported
+// LAZILY inside the sign-in functions below. Importing them at module top level
+// triggers a native-module require that throws under Jest, which would break
+// every test that transitively imports this file.
+
 let signInPromise: Promise<FirebaseAuthTypes.User> | null = null;
 
 /**
@@ -64,4 +69,101 @@ export function useAuthUser(): FirebaseAuthTypes.User | null {
   }, []);
 
   return user;
+}
+
+// ── Real sign-in (Apple + Google), upgrading the anonymous account ──────────
+//
+// Both providers build a Firebase credential and then `linkOrSignIn`, which
+// links the credential to the existing anonymous user (preserving their
+// reflections/progress). If that identity already owns an account, it falls
+// back to signing into that account instead.
+
+async function linkOrSignIn(
+  credential: FirebaseAuthTypes.AuthCredential,
+): Promise<FirebaseAuthTypes.User> {
+  // Ensure the anonymous session exists before deciding link-vs-sign-in. If the
+  // root-layout bootstrap is still in flight (or failed), currentUser would be
+  // null and we'd create a fresh account — orphaning the anonymous user's data.
+  const current = await ensureAnonymousAuth().catch(() => auth().currentUser);
+  if (current?.isAnonymous) {
+    try {
+      const result = await current.linkWithCredential(credential);
+      return result.user;
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      // The identity is already attached to another account — sign into that
+      // one instead (anonymous-only data is not carried over in this case).
+      if (code === 'auth/credential-already-in-use' || code === 'auth/email-already-in-use') {
+        const result = await auth().signInWithCredential(credential);
+        return result.user;
+      }
+      throw err;
+    }
+  }
+  const result = await auth().signInWithCredential(credential);
+  return result.user;
+}
+
+/** Sign in with Apple → Firebase, linking to the anonymous user. */
+export async function signInWithApple(): Promise<FirebaseAuthTypes.User> {
+  const AppleAuthentication = await import('expo-apple-authentication');
+  const Crypto = await import('expo-crypto');
+  const rawNonceBytes = await Crypto.getRandomBytesAsync(32);
+  const rawNonce = Array.from(rawNonceBytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const hashedNonce = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    rawNonce,
+  );
+  const appleResult = await AppleAuthentication.signInAsync({
+    requestedScopes: [
+      AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+      AppleAuthentication.AppleAuthenticationScope.EMAIL,
+    ],
+    nonce: hashedNonce,
+  });
+  const identityToken = appleResult.identityToken;
+  if (!identityToken) throw new Error('Apple sign-in returned no identity token');
+  // Firebase verifies the token's hashed nonce against the raw nonce we pass.
+  const credential = auth.AppleAuthProvider.credential(identityToken, rawNonce);
+  return linkOrSignIn(credential);
+}
+
+let googleConfigured = false;
+async function ensureGoogleConfigured() {
+  const { GoogleSignin } = await import('@react-native-google-signin/google-signin');
+  if (!googleConfigured) {
+    const Constants = (await import('expo-constants')).default;
+    const webClientId = (Constants.expoConfig?.extra as { googleWebClientId?: string } | undefined)
+      ?.googleWebClientId;
+    if (!webClientId) {
+      throw new Error(
+        'Google sign-in is not configured: set expo.extra.googleWebClientId in app.json ' +
+          '(the OAuth "Web client" ID from the Firebase / Google Cloud console).',
+      );
+    }
+    GoogleSignin.configure({ webClientId });
+    googleConfigured = true;
+  }
+  return GoogleSignin;
+}
+
+/** Sign in with Google → Firebase, linking to the anonymous user. */
+export async function signInWithGoogle(): Promise<FirebaseAuthTypes.User> {
+  const GoogleSignin = await ensureGoogleConfigured();
+  await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+  const response = await GoogleSignin.signIn();
+  // v13+ returns { type: 'cancelled' } on user dismiss instead of throwing —
+  // surface it with a code the route treats as a benign cancel (no Sentry).
+  if ((response as { type?: string }).type === 'cancelled') {
+    throw Object.assign(new Error('Google sign-in cancelled'), { code: 'SIGN_IN_CANCELLED' });
+  }
+  // google-signin v13+ wraps the payload in `.data`; older returns it flat.
+  const idToken =
+    (response as { data?: { idToken?: string | null } }).data?.idToken ??
+    (response as { idToken?: string | null }).idToken;
+  if (!idToken) throw new Error('Google sign-in returned no idToken');
+  const credential = auth.GoogleAuthProvider.credential(idToken);
+  return linkOrSignIn(credential);
 }

@@ -2,7 +2,7 @@
 // Ported from bo-onboarding.jsx::OnbAuth.
 
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BO } from '../../theme/tokens';
@@ -11,12 +11,12 @@ import { Icon } from '../../theme/Icon';
 
 interface AuthProps {
   onApple: () => void;
-  onEmail: () => void;
+  onGoogle: () => void;
   onExplore: () => void;
   onBack: () => void;
 }
 
-export function Auth({ onApple, onEmail, onExplore, onBack }: AuthProps) {
+export function Auth({ onApple, onGoogle, onExplore, onBack }: AuthProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -49,22 +49,25 @@ export function Auth({ onApple, onEmail, onExplore, onBack }: AuthProps) {
         <View style={{ flex: 1 }} />
 
         <View style={styles.ctas}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Continue with Apple"
-            onPress={onApple}
-            style={({ pressed }) => [styles.appleBtn, { opacity: pressed ? 0.86 : 1 }]}
-          >
-            <Svg width={18} height={18} viewBox="0 0 18 18">
-              <Path
-                fill="#fff"
-                d="M12.6 9.6c0-1.9 1.5-2.8 1.6-2.9-.9-1.3-2.2-1.4-2.7-1.5-1.1-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.4-.6-1.2 0-2.4.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.9 2.2 1.8.9 0 1.2-.6 2.3-.6 1.1 0 1.3.6 2.3.6 1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2-.1 0-1.9-.7-1.9-2.6zM10.9 4.1c.5-.6.8-1.4.7-2.3-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.4-.7 2.2.8.1 1.6-.4 2.1-1z"
-              />
-            </Svg>
-            <Text style={styles.appleLabel}>Continue with Apple</Text>
-          </Pressable>
+          {/* Sign in with Apple is iOS-only (expo-apple-authentication). */}
+          {Platform.OS === 'ios' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Continue with Apple"
+              onPress={onApple}
+              style={({ pressed }) => [styles.appleBtn, { opacity: pressed ? 0.86 : 1 }]}
+            >
+              <Svg width={18} height={18} viewBox="0 0 18 18">
+                <Path
+                  fill="#fff"
+                  d="M12.6 9.6c0-1.9 1.5-2.8 1.6-2.9-.9-1.3-2.2-1.4-2.7-1.5-1.1-.1-2.2.7-2.8.7-.6 0-1.5-.7-2.4-.6-1.2 0-2.4.7-3 1.8-1.3 2.2-.3 5.5.9 7.3.6.9 1.3 1.9 2.2 1.8.9 0 1.2-.6 2.3-.6 1.1 0 1.3.6 2.3.6 1 0 1.6-.9 2.2-1.8.7-1 1-2 1-2-.1 0-1.9-.7-1.9-2.6zM10.9 4.1c.5-.6.8-1.4.7-2.3-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.4-.7 2.2.8.1 1.6-.4 2.1-1z"
+                />
+              </Svg>
+              <Text style={styles.appleLabel}>Continue with Apple</Text>
+            </Pressable>
+          ) : null}
 
-          <OutlineButton onPress={onEmail}>Sign up with email</OutlineButton>
+          <OutlineButton onPress={onGoogle}>Continue with Google</OutlineButton>
 
           <Pressable accessibilityRole="link" onPress={onExplore}>
             <Text style={styles.explore}>Maybe later — explore first</Text>
