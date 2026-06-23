@@ -9,6 +9,8 @@ import {
   type Meditation,
 } from './firestore';
 import { failed, loading, ready, type Async } from './asyncResult';
+import { USE_SUPABASE } from '../supabase/config';
+import { getMeditation as sbGetMeditation, getChunksForMeditation as sbGetChunks } from '../supabase/content';
 
 export interface MeditationDetail {
   meditation: Meditation;
@@ -36,6 +38,19 @@ export function useMeditationDetail(
 
     (async () => {
       try {
+        if (USE_SUPABASE) {
+          const [meditation, chunks] = await Promise.all([
+            sbGetMeditation(meditationId),
+            sbGetChunks(meditationId),
+          ]);
+          if (cancelled) return;
+          if (!meditation) {
+            setResult(failed(new Error(`Meditation not found: ${meditationId}`)));
+            return;
+          }
+          setResult(ready({ meditation, chunks }));
+          return;
+        }
         await ensureAnonymousAuth();
         const [meditation, chunks] = await Promise.all([
           getMeditation(meditationId),

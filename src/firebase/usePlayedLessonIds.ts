@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react';
 import firestore from '@react-native-firebase/firestore';
 import { ensureAnonymousAuth } from './auth';
 import { failed, loading, ready, type Async } from './asyncResult';
+import { USE_SUPABASE } from '../supabase/config';
+import { subscribePlayedLessons } from '../supabase/reflections';
 
 export function usePlayedLessonIds(): Async<ReadonlySet<string>> {
   const [result, setResult] = useState<Async<ReadonlySet<string>>>(loading);
@@ -19,6 +21,17 @@ export function usePlayedLessonIds(): Async<ReadonlySet<string>> {
 
     (async () => {
       try {
+        if (USE_SUPABASE) {
+          const unsub = await subscribePlayedLessons((played) => {
+            if (!cancelled) setResult(ready(played));
+          });
+          // If the effect was cancelled while subscribePlayedLessons was
+          // resolving, the cleanup already ran and saw a null unsubscribe.
+          // Tear down the subscription we just created.
+          if (cancelled) { unsub(); return; }
+          unsubscribe = unsub;
+          return;
+        }
         const user = await ensureAnonymousAuth();
         if (cancelled) return;
         const query = firestore()

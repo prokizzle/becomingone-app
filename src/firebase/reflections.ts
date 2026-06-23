@@ -7,6 +7,8 @@
 
 import firestore, { type FirebaseFirestoreTypes } from '@react-native-firebase/firestore';
 import { ensureAnonymousAuth } from './auth';
+import { USE_SUPABASE } from '../supabase/config';
+import { saveReflection as sbSaveReflection } from '../supabase/reflections';
 
 export interface ReflectionRecord {
   id: string;
@@ -30,6 +32,7 @@ interface SaveReflectionInput {
  * here defensively too — idempotent).
  */
 export async function saveReflection(input: SaveReflectionInput): Promise<string> {
+  if (USE_SUPABASE) return sbSaveReflection(input);
   const user = await ensureAnonymousAuth();
   const ref = await firestore()
     .collection('users')

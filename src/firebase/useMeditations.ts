@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import { ensureAnonymousAuth } from './auth';
 import { meditationsCollection, type Meditation } from './firestore';
 import { failed, loading, ready, type Async } from './asyncResult';
+import { USE_SUPABASE } from '../supabase/config';
+import { listMeditations } from '../supabase/content';
 
 export function useMeditations(): Async<readonly Meditation[]> {
   const [result, setResult] = useState<Async<readonly Meditation[]>>(loading);
@@ -16,6 +18,12 @@ export function useMeditations(): Async<readonly Meditation[]> {
 
     (async () => {
       try {
+        if (USE_SUPABASE) {
+          const meditations = await listMeditations();
+          if (cancelled) return;
+          setResult(ready(meditations));
+          return;
+        }
         await ensureAnonymousAuth();
         const snap = await meditationsCollection().get();
         if (cancelled) return;

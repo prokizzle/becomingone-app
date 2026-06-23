@@ -15,6 +15,9 @@ import { coursesCollection, type Course } from './firestore';
 import { courseFromDoc } from './courseFromDoc';
 import { pickNextUnplayedLessonId } from './nextLesson';
 import { failed, loading, ready, type Async } from './asyncResult';
+import { USE_SUPABASE } from '../supabase/config';
+import { listCourses } from '../supabase/content';
+import { subscribePlayedLessons } from '../supabase/reflections';
 
 export function useNextUnplayedMeditation(): Async<string | undefined> {
   const [result, setResult] = useState<Async<string | undefined>>(loading);
@@ -26,6 +29,17 @@ export function useNextUnplayedMeditation(): Async<string | undefined> {
 
     (async () => {
       try {
+        if (USE_SUPABASE) {
+          const supaCourses = await listCourses();
+          if (cancelled) return;
+          courses = supaCourses;
+          const unsub = await subscribePlayedLessons((played) => {
+            if (!cancelled) setResult(ready(pickNextUnplayedLessonId(courses, played)));
+          });
+          if (cancelled) { unsub(); return; }
+          unsubscribe = unsub;
+          return;
+        }
         const user = await ensureAnonymousAuth();
         if (cancelled) return;
         const coursesSnap = await coursesCollection().get();

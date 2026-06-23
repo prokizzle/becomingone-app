@@ -24,6 +24,7 @@ import {
   releaseReflectionNavigation,
 } from '../../src/navigation/reflectionGuard';
 import type { CoverKind } from '../../src/theme/tokens';
+import { USE_SUPABASE } from '../../src/supabase/config';
 
 const THEME_TO_COVER: Record<string, CoverKind> = {
   grounding: 'grounding',
@@ -94,6 +95,10 @@ function redact(url: string): string {
 }
 
 async function resolveChunkUrl(audioUrl: string): Promise<string> {
+  // Supabase content stores absolute, ready-to-play URLs — never sign via Firebase.
+  if (USE_SUPABASE && /^https?:\/\//i.test(audioUrl)) {
+    return audioUrl;
+  }
   // Already a signed download URL — use as-is.
   if (/firebasestorage\.googleapis\.com/i.test(audioUrl)) {
     playbackLog('info', 'resolveChunkUrl: passthrough signed (token redacted)');

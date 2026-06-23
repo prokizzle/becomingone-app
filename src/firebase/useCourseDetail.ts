@@ -10,6 +10,8 @@ import {
   type Meditation,
 } from './firestore';
 import { failed, loading, ready, type Async } from './asyncResult';
+import { USE_SUPABASE } from '../supabase/config';
+import { getCourse as sbGetCourse, listMeditations } from '../supabase/content';
 
 export interface CourseDetail {
   course: Course;
@@ -36,6 +38,19 @@ export function useCourseDetail(courseId: string | null | undefined): Async<Cour
 
     (async () => {
       try {
+        if (USE_SUPABASE) {
+          const course = await sbGetCourse(courseId);
+          if (cancelled) return;
+          if (!course) { setResult(failed(new Error(`Course not found: ${courseId}`))); return; }
+          const all = await listMeditations();
+          if (cancelled) return;
+          const byId = new Map(all.map((m) => [m.id, m]));
+          const meditations = course.meditationIds
+            .map((id) => byId.get(id))
+            .filter((m): m is Meditation => m != null);
+          setResult(ready({ course, meditations }));
+          return;
+        }
         await ensureAnonymousAuth();
         const course = await getCourse(courseId);
         if (cancelled) return;

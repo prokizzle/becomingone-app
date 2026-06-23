@@ -5,11 +5,26 @@
 
 import { useEffect, useState } from 'react';
 import auth, { type FirebaseAuthTypes } from '@react-native-firebase/auth';
+import { USE_SUPABASE, supabase } from '../supabase/config';
+import {
+  ensureSupabaseAuth,
+  signInWithAppleSupabase,
+  signInWithGoogleSupabase,
+} from '../supabase/auth';
 
 // NB: expo-apple-authentication / expo-crypto / google-signin are imported
 // LAZILY inside the sign-in functions below. Importing them at module top level
 // triggers a native-module require that throws under Jest, which would break
 // every test that transitively imports this file.
+//
+// Importing ../supabase/auth at module top level is Jest-safe: its native
+// modules are also lazy-imported inside its functions, so module-eval only
+// pulls in ../supabase/config (which loads cleanly — see jest.setup.ts).
+//
+// Each public entry point below branches on USE_SUPABASE. When the flag is off
+// the Firebase body runs unchanged (byte-identical). The only field the rest of
+// the app ever reads off the returned user is `.uid`, so the Supabase branches
+// return a minimal `{ uid }` cast to the Firebase user type.
 
 let signInPromise: Promise<FirebaseAuthTypes.User> | null = null;
 
@@ -20,6 +35,14 @@ let signInPromise: Promise<FirebaseAuthTypes.User> | null = null;
  * we never trigger two concurrent sign-ins.
  */
 export function ensureAnonymousAuth(): Promise<FirebaseAuthTypes.User> {
+  if (USE_SUPABASE) {
+    // The only consumer (app/_layout.tsx) ignores the return value, but keep
+    // the type correct: every reader downstream uses only `.uid`.
+    return ensureSupabaseAuth().then(
+      (uid) => ({ uid }) as unknown as FirebaseAuthTypes.User,
+    );
+  }
+
   const current = auth().currentUser;
   if (current) return Promise.resolve(current);
 
@@ -49,14 +72,32 @@ export function ensureAnonymousAuth(): Promise<FirebaseAuthTypes.User> {
  * anonymous bootstrap on first mount.
  */
 export function useAuthUser(): FirebaseAuthTypes.User | null {
-  const [user, setUser] = useState<FirebaseAuthTypes.User | null>(() => auth().currentUser);
+  const [user, setUser] = useState<FirebaseAuthTypes.User | null>(() =>
+    USE_SUPABASE ? null : auth().currentUser,
+  );
 
   useEffect(() => {
     let cancelled = false;
 
+    // Trigger the anonymous bootstrap on first mount (routes to Supabase or
+    // Firebase via the ensureAnonymousAuth branch above).
     ensureAnonymousAuth().catch(() => {
       // Surface as null user; callers fall back to a signed-out UI.
     });
+
+    if (USE_SUPABASE) {
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (cancelled) return;
+        const uid = session?.user?.id;
+        setUser(uid ? (({ uid }) as unknown as FirebaseAuthTypes.User) : null);
+      });
+      return () => {
+        cancelled = true;
+        subscription.unsubscribe();
+      };
+    }
 
     const unsubscribe = auth().onAuthStateChanged((next) => {
       if (!cancelled) setUser(next);
@@ -106,6 +147,14 @@ async function linkOrSignIn(
 
 /** Sign in with Apple → Firebase, linking to the anonymous user. */
 export async function signInWithApple(): Promise<FirebaseAuthTypes.User> {
+  if (USE_SUPABASE) {
+    // handle(...) in app/onboarding/auth.tsx only awaits success/failure (and
+    // reads `code` on a thrown cancel) — it never touches the returned user.
+    await signInWithAppleSupabase();
+    const uid = (await supabase.auth.getSession()).data.session?.user?.id ?? '';
+    return { uid } as unknown as FirebaseAuthTypes.User;
+  }
+
   const AppleAuthentication = await import('expo-apple-authentication');
   const Crypto = await import('expo-crypto');
   const rawNonceBytes = await Crypto.getRandomBytesAsync(32);
@@ -151,6 +200,12 @@ async function ensureGoogleConfigured() {
 
 /** Sign in with Google → Firebase, linking to the anonymous user. */
 export async function signInWithGoogle(): Promise<FirebaseAuthTypes.User> {
+  if (USE_SUPABASE) {
+    await signInWithGoogleSupabase();
+    const uid = (await supabase.auth.getSession()).data.session?.user?.id ?? '';
+    return { uid } as unknown as FirebaseAuthTypes.User;
+  }
+
   const GoogleSignin = await ensureGoogleConfigured();
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
   const response = await GoogleSignin.signIn();

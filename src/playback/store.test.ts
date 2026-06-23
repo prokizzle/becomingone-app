@@ -179,6 +179,7 @@ describe('migrateNowPlaying', () => {
       meta: 'M',
       coverKind: 'grounding',
       totalSeconds: 0,
+      clientSessionId: '',
     });
   });
 
@@ -191,6 +192,7 @@ describe('migrateNowPlaying', () => {
       meta: 'M',
       coverKind: 'grounding',
       totalSeconds: 0,
+      clientSessionId: '',
     });
   });
 
@@ -201,6 +203,7 @@ describe('migrateNowPlaying', () => {
       meta: 'Author · Theme',
       coverKind: 'grounding',
       totalSeconds: 300,
+      clientSessionId: 'sess-123',
     });
     expect(result).toEqual({
       lessonId: 'L1',
@@ -208,7 +211,43 @@ describe('migrateNowPlaying', () => {
       meta: 'Author · Theme',
       coverKind: 'grounding',
       totalSeconds: 300,
+      clientSessionId: 'sess-123',
     });
+  });
+
+  it('backfills clientSessionId to empty string when missing', () => {
+    const result = migrateNowPlaying({
+      lessonId: 'L1',
+      title: 'T',
+      meta: 'M',
+      coverKind: 'grounding',
+      totalSeconds: 300,
+    });
+    expect(result?.clientSessionId).toBe('');
+  });
+
+  it('preserves a provided clientSessionId', () => {
+    const result = migrateNowPlaying({
+      lessonId: 'L1',
+      title: 'T',
+      meta: 'M',
+      coverKind: 'grounding',
+      totalSeconds: 300,
+      clientSessionId: 'sess-abc',
+    });
+    expect(result?.clientSessionId).toBe('sess-abc');
+  });
+
+  it('backfills clientSessionId to empty string when it is not a string', () => {
+    const result = migrateNowPlaying({
+      lessonId: 'L1',
+      title: 'T',
+      meta: 'M',
+      coverKind: 'grounding',
+      totalSeconds: 300,
+      clientSessionId: 42 as unknown as string,
+    });
+    expect(result?.clientSessionId).toBe('');
   });
 
   it('defaults totalSeconds to 0 when missing', () => {

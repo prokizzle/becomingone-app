@@ -14,7 +14,12 @@
       "ios": {
         "resourceClass": "m-medium"
       },
-      "channel": "development"
+      "channel": "development",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://your-project-ref.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "REPLACE_WITH_PUBLISHABLE_KEY",
+        "EXPO_PUBLIC_USE_SUPABASE": "false"
+      }
     },
     "preview": {
       "distribution": "internal",
@@ -25,7 +30,12 @@
         "simulator": true,
         "resourceClass": "m-medium"
       },
-      "channel": "preview"
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://your-project-ref.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "REPLACE_WITH_PUBLISHABLE_KEY",
+        "EXPO_PUBLIC_USE_SUPABASE": "false"
+      }
     },
     "production": {
       "channel": "production",

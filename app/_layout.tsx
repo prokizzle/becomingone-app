@@ -10,6 +10,9 @@ import { BO } from '../src/theme/tokens';
 import { ensureAnonymousAuth, PlayedLessonIdsProvider } from '../src/firebase';
 import { playbackManager } from '../src/playback/manager';
 import { claimReflectionNavigation, resetReflectionNavigation } from '../src/navigation/reflectionGuard';
+import { USE_SUPABASE } from '../src/supabase/config';
+import { recordSession } from '../src/supabase/reflections';
+import { usePlaybackStore } from '../src/playback/store';
 
 Sentry.init({
   dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
@@ -103,6 +106,28 @@ function RootLayout() {
   // started the session.
   useEffect(() => {
     return playbackManager.addFinishedListener((lessonId) => {
+      // Record the completed session — independent of the reflection-nav
+      // claim so it fires whether or not the reflection sheet opens. The
+      // clientSessionId comes from the persisted snapshot (minted once at
+      // load), so a re-fired finish callback collapses on the unique key.
+      if (USE_SUPABASE && lessonId) {
+        const snap = usePlaybackStore.getState().nowPlaying;
+        // Skip a pre-v5 rehydrated session (clientSessionId backfilled to '')—
+        // sending '' would collide distinct sessions on (user_id, '') and is
+        // worse than dropping the at-most-one in-flight session per upgrade.
+        if (snap && snap.lessonId === lessonId && snap.clientSessionId) {
+          // Fire-and-forget; idempotent on (user_id, client_session_id).
+          void recordSession({
+            lessonId,
+            durationSeconds: snap.totalSeconds,
+            clientSessionId: snap.clientSessionId,
+          }).catch((err) => {
+            // Durable cross-modal signal — surface failures (repo convention:
+            // no silent catches on durable writes, cf. manager.ts Sentry usage).
+            Sentry.captureException(err, { tags: { area: 'supabase', stage: 'recordSession' } });
+          });
+        }
+      }
       if (lessonId && claimReflectionNavigation()) {
         const shouldPopPlayer = pathnameRef.current.startsWith('/player/');
         router.push({

@@ -5,6 +5,8 @@ import firestore from '@react-native-firebase/firestore';
 import { ensureAnonymousAuth } from './auth';
 import type { ReflectionRecord } from './reflections';
 import { failed, loading, ready, type Async } from './asyncResult';
+import { USE_SUPABASE } from '../supabase/config';
+import { subscribeRecentReflections } from '../supabase/reflections';
 
 /**
  * Subscribes to the current user's most recent reflections, ordered
@@ -20,6 +22,16 @@ export function useRecentReflections(limit = 5): Async<readonly ReflectionRecord
 
     (async () => {
       try {
+        if (USE_SUPABASE) {
+          const unsub = await subscribeRecentReflections(limit, (records) => {
+            if (!cancelled) setResult(ready(records));
+          });
+          // Cancelled while resolving → cleanup already saw a null
+          // unsubscribe; tear down the subscription we just created.
+          if (cancelled) { unsub(); return; }
+          unsubscribe = unsub;
+          return;
+        }
         const user = await ensureAnonymousAuth();
         if (cancelled) return;
         const query = firestore()

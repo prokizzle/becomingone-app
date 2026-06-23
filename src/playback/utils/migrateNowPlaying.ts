@@ -35,5 +35,8 @@ export function migrateNowPlaying(value: unknown): NowPlayingSnapshot | null {
       typeof snapshot.totalSeconds === 'number' && Number.isFinite(snapshot.totalSeconds)
         ? snapshot.totalSeconds
         : 0,
+    // Deterministic backfill — no randomness in a pure migrator. Keep an
+    // existing id, else empty. The manager generates a fresh id at load.
+    clientSessionId: typeof snapshot.clientSessionId === 'string' ? snapshot.clientSessionId : '',
   };
 }

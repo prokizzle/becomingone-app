@@ -23,6 +23,7 @@ const baseState = {
     meta: 'Author',
     coverKind: 'selfEnergy' as const,
     totalSeconds: 600,
+    clientSessionId: 'sess-1',
   },
   playbackState: 'playing' as const,
   isPlaying: true,

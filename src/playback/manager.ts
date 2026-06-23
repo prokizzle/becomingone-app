@@ -10,6 +10,7 @@
 // player, and the Home Continue row is a re-bind point, not a re-mount.
 
 import * as Sentry from '@sentry/react-native';
+import * as Crypto from 'expo-crypto';
 import {
   MeditationAudio,
   type ChunkSpec,
@@ -27,7 +28,10 @@ function clamp01(value: number): number {
 
 interface LoadArgs {
   lessonId: string;
-  snapshot: NowPlayingSnapshot;
+  // The route passes a snapshot WITHOUT a clientSessionId — the manager
+  // mints a stable one here at load so every loaded session is idempotent
+  // and the caller stays unchanged.
+  snapshot: Omit<NowPlayingSnapshot, 'clientSessionId'>;
   chunks: readonly ChunkSpec[];
   targetDurationMs: number;
   metadata: SessionMetadata;
@@ -160,9 +164,24 @@ class PlaybackManager {
     const shouldResume = persistedLastProgress > 0;
     const resumeProgress = shouldResume ? persistedLastProgress : 0;
 
-    // Always refresh the snapshot so cross-screen surfaces show the
-    // latest title / meta even when the audio engine is already loaded.
-    usePlaybackStore.setState({ nowPlaying: args.snapshot });
+    // Always refresh the snapshot so cross-screen surfaces show the latest
+    // title / meta even when the audio engine is already loaded. Mint a stable
+    // clientSessionId ONLY for a genuinely new session (different lesson, or a
+    // fresh start after stop/finish) so meditation_sessions has one idempotency
+    // key per session; a same-lesson re-bind (Player remount mid-session)
+    // preserves the existing id so a re-fired finish can't double-count.
+    // Reuse the id ONLY for a same-lesson re-bind of a still-active session.
+    // `currentLessonId` is NOT cleared on natural finish, so without the
+    // 'finished' check a replay of the just-finished lesson would reuse the old
+    // id and recordSession's upsert would drop it as a duplicate (losing a real
+    // session). A finished prior session ⇒ mint a fresh id.
+    const sameLessonActive =
+      this.currentLessonId === args.lessonId && store.playbackState !== 'finished';
+    const existingId = sameLessonActive ? store.nowPlaying?.clientSessionId : undefined;
+    const clientSessionId = existingId && existingId.length > 0 ? existingId : Crypto.randomUUID();
+    usePlaybackStore.setState({
+      nowPlaying: { ...args.snapshot, clientSessionId },
+    });
 
     if (this.currentLessonId === args.lessonId) return;
     const loadGeneration = this.loadGeneration + 1;

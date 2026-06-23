@@ -28,6 +28,9 @@ export interface NowPlayingSnapshot {
   meta: string;
   coverKind: CoverKind;
   totalSeconds: number;
+  /** Client-generated, stable for one session; idempotency key for
+   *  meditation_sessions so a re-fired finish callback can't double-count. */
+  clientSessionId: string;
 }
 
 export interface PlaybackStoreState {
@@ -73,7 +76,7 @@ export const usePlaybackStore = create<PlaybackStoreState>()(
     }),
     {
       name: 'bo-playback-store',
-      version: 4,
+      version: 5,
       storage: createJSONStorage(() => AsyncStorage),
       onRehydrateStorage: () => (state) => {
         if (state) {
