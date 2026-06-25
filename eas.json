@@ -21,6 +21,21 @@
         "EXPO_PUBLIC_USE_SUPABASE": "false"
       }
     },
+    "development-testflight": {
+      "extends": "development",
+      "distribution": "store",
+      "channel": "development-testflight",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://your-project-ref.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "REPLACE_WITH_PUBLISHABLE_KEY",
+        "EXPO_PUBLIC_USE_SUPABASE": "false",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
+    },
     "preview": {
       "distribution": "internal",
       "android": {
@@ -49,6 +64,14 @@
     }
   },
   "submit": {
+    "development-testflight": {
+      "ios": {
+        "ascAppId": "6761143468",
+        "ascApiKeyPath": "./asc-api-key.p8",
+        "ascApiKeyId": "YOUR_ASC_KEY_ID",
+        "ascApiKeyIssuerId": "YOUR_ASC_ISSUER_ID"
+      }
+    },
     "production": {
       "ios": {
         "ascAppId": "6761143468",
