@@ -14,8 +14,10 @@ import { USE_SUPABASE } from '../src/supabase/config';
 import { recordSession } from '../src/supabase/reflections';
 import { usePlaybackStore } from '../src/playback/store';
 
+const SENTRY_DSN = process.env.EXPO_PUBLIC_SENTRY_DSN;
+
 Sentry.init({
-  dsn: 'https://examplePublicKey@o0.ingest.sentry.io/0',
+  dsn: SENTRY_DSN,
   // Full tracing sample rate during initial rollout — reduce once baseline is established.
   tracesSampleRate: 1,
   // Replay only on error sessions so we can see what led to a crash.
@@ -23,8 +25,8 @@ Sentry.init({
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1,
   },
-  // Disable in local dev; all events go to Sentry production project.
-  enabled: !__DEV__,
+  // Disable in local dev and in builds without a DSN.
+  enabled: !__DEV__ && Boolean(SENTRY_DSN),
 });
 
 // One-shot wiring check — confirms the SDK actually reached Sentry. The
