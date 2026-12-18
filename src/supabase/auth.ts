@@ -69,7 +69,7 @@ async function ensureGoogleConfigured() {
       ?.googleWebClientId;
     if (!webClientId) {
       throw new Error(
-        'Google sign-in is not configured: set expo.extra.googleWebClientId in app.json ' +
+        'Google sign-in is not configured: set GOOGLE_WEB_CLIENT_ID ' +
           '(the OAuth "Web client" ID from the Firebase / Google Cloud console).',
       );
     }

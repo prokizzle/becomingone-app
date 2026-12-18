@@ -27,13 +27,13 @@ falling back to signing into the existing account if the identity is already in 
 2. **Firebase console → Authentication → Sign-in method**: enable **Apple** and **Google**.
 
 3. **Google config**:
-   - ✅ **DONE** — Web client ID set in `app.json` `expo.extra.googleWebClientId`, and the
-     iOS `REVERSED_CLIENT_ID` set as the google-signin `iosUrlScheme` (both from the
-     `your-firebase-project` Firebase project). `google-services.json` is committed (PR #9).
+   - Set the Web client ID in `GOOGLE_WEB_CLIENT_ID` and the iOS `REVERSED_CLIENT_ID` in
+     `GOOGLE_IOS_URL_SCHEME`. `app.config.js` reads both. The Firebase config files are not
+     committed: copy the `.example` files and fill in your own project's values.
    - ⚠️ **Still needed for Android Google sign-in**: add the app's **SHA-1 / SHA-256**
      signing fingerprints to the Firebase Android app, then re-fetch `google-services.json`
      (`firebase apps:sdkconfig ANDROID 1:000000000000:android:0000000000000000`)
-     — the committed file has no android OAuth client (type 1) yet. iOS/web Google unaffected.
+     — the file needs an android OAuth client (type 1). iOS/web Google unaffected.
 
 4. **Apple config**: enable "Sign in with Apple" capability for the App ID in the Apple
    Developer portal, and configure the Apple provider in Firebase (Services ID + key) if

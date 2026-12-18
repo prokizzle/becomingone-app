@@ -100,8 +100,7 @@
       "router": {},
       "eas": {
         "projectId": "31b0261c-4482-449a-ac9b-716fa4265dc5"
-      },
-      "googleWebClientId": "your-web-client-id.apps.googleusercontent.com"
+      }
     },
     "owner": "inner-loop-studios",
     "updates": {

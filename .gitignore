@@ -49,3 +49,7 @@ coverage/
 
 # Claude Code per-user local overrides
 .claude/settings.local.json
+
+# Firebase config for your own project (copy the .example files)
+/GoogleService-Info.plist
+/google-services.json
