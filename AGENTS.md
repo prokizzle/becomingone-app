@@ -12,7 +12,7 @@ BecomingOne is an IFS-based meditation app for iOS. Built with Expo SDK 56, Reac
 - **EAS project**: `31b0261c-4482-449a-ac9b-716fa4265dc5`
 - **Owner**: `inner-loop-studios`
 - **iOS deployment target**: 26.0
-- **CI**: self-hosted Linux runner, typecheck only (no test runner yet)
+- **CI**: GitHub-hosted `ubuntu-latest` runner, typecheck + Jest with coverage
 
 ## Setup
 
@@ -102,10 +102,10 @@ Firebase anonymous auth only. `ensureAnonymousAuth()` (`src/firebase/auth.ts`) s
 
 ## Testing
 
-No test runner is configured yet. CI (`npm run typecheck` only) runs on a self-hosted Linux runner. iOS-native code in `packages/` cannot be tested on Linux CI — tests requiring the iOS runtime must run locally.
+Jest covers the JS/TS code. CI runs `npm run typecheck` and `npm run test:coverage` on `ubuntu-latest`. iOS-native code in `packages/` cannot be tested on Linux CI — tests requiring the iOS runtime must run locally.
 
 When adding tests, prefer:
-- **Jest** or **Vitest** for JS/TS unit tests (Zustand stores, hooks, utilities, screen components)
+- **Jest** for JS/TS unit tests (Zustand stores, hooks, utilities, screen components)
 - **XCTest** for native Swift code in the packages (run via Xcode)
 
 ## Code style
@@ -133,4 +133,4 @@ EAS Updates is configured with `runtimeVersion: { policy: "appVersion" }`.
 
 ## CI
 
-`.github/workflows/ci.yml` — runs on PR and push to `main`. Self-hosted Linux runner. Single job: `npm ci` → `npm run typecheck`. Timeout: 20 minutes. Concurrency group cancels in-progress runs on the same branch/PR.
+`.github/workflows/ci.yml` — runs on PR and push to `main`. Runs on `ubuntu-latest`. Single job: `npm ci` → `npm run typecheck` → `npm run test:coverage`. Timeout: 20 minutes. Concurrency group cancels in-progress runs on the same branch/PR.

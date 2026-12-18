@@ -21,7 +21,7 @@ cd packages/meditation-audio && tuist generate && tuist test
 cd packages/meditation-popup && tuist generate && tuist test
 ```
 
-CI (self-hosted Linux) runs `npm ci && npm run typecheck && npm run test:coverage`. Tuist tests run locally only — they need macOS + Xcode and aren't wired into CI.
+CI (`ubuntu-latest`) runs `npm ci && npm run typecheck && npm run test:coverage`. Tuist tests run locally only — they need macOS + Xcode and aren't wired into CI.
 
 ## Architecture
 

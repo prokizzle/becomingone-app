@@ -31,7 +31,7 @@ For each requested package:
 - iOS 16+ deployment target — required because `ComposedStrategy` uses `Task.sleep(for: .seconds(_:))`.
 - `meditation-popup` test target deliberately excludes LNPopupController; `PopupHost.swift` is not in the Tuist sources. Pure helpers live in `PopupRootResolver.swift`.
 - `meditation-audio` test target excludes `MeditationAudioModule.swift` (ExpoModulesCore). Pure helpers live in `MeditationAudioWireFormat.swift`.
-- macOS + Xcode required. CI (self-hosted Linux) skips these.
+- macOS + Xcode required. CI (`ubuntu-latest`) skips these.
 - First `tuist test` after a fresh checkout warms the cache and is slow (~30s); subsequent runs are seconds.
 
 ## Files
