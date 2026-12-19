@@ -1,9 +1,9 @@
 Pod::Spec.new do |s|
   s.name           = 'MeditationPopup'
   s.version        = '1.0.0'
-  s.summary        = 'A sample project summary'
-  s.description    = 'A sample project description'
-  s.author         = ''
+  s.summary        = 'A mini-player bar and expandable sheet that host React Native components'
+  s.description    = 'Expo native module: a mini-player bar and expandable sheet that host React Native components.'
+  s.author         = 'Nick Prokesch'
   s.homepage       = 'https://docs.expo.dev/modules/'
   s.platforms      = { :ios => '17.0' }
   s.swift_version  = '5.0'

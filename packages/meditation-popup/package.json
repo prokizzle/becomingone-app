@@ -1,7 +1,7 @@
 {
   "name": "@feelingmindful/meditation-popup",
   "version": "0.1.0",
-  "description": "My new module",
+  "description": "Expo native module: a mini-player bar and expandable sheet that host React Native components.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "scripts": {
@@ -18,13 +18,8 @@
     "meditation-popup",
     "MeditationPopup"
   ],
-  "repository": "",
-  "bugs": {
-    "url": "/issues"
-  },
-  "author": "Nick Prokesch <nick@prokes.ch> ()",
+  "author": "Nick Prokesch <nick@prokes.ch>",
   "license": "MIT",
-  "homepage": "#readme",
   "dependencies": {},
   "devDependencies": {
     "@babel/core": "^7.26.0",

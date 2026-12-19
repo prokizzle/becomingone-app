@@ -1,9 +1,9 @@
 Pod::Spec.new do |s|
   s.name           = 'MeditationAudio'
   s.version        = '1.0.0'
-  s.summary        = 'A sample project summary'
-  s.description    = 'A sample project description'
-  s.author         = ''
+  s.summary        = 'Chunk-based meditation audio playback with an ambient layer, an encrypted cache and mindful minutes'
+  s.description    = 'Expo native module: chunk-based meditation audio playback with an ambient layer, an encrypted cache and mindful minutes.'
+  s.author         = 'Nick Prokesch'
   s.homepage       = 'https://docs.expo.dev/modules/'
   s.platforms      = { :ios => '17.0' }
   s.swift_version  = '5.0'
