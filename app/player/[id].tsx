@@ -8,10 +8,11 @@ import {
   type PlayerAmbientController,
   type PlayerPlaybackController,
 } from '../../src/screens/Player';
-import { useMeditationDetail, getDownloadURL } from '../../src/firebase';
+import { useMeditationDetail } from '../../src/firebase';
 import type { Chunk, Meditation } from '../../src/firebase';
 import { playbackManager } from '../../src/playback/manager';
 import { playbackLog } from '../../src/playback/log';
+import { redactUrl, resolveChunkUrl } from '../../src/playback/resolveChunkUrl';
 import { usePlaybackStore } from '../../src/playback/store';
 import {
   selectAmbientAvailable,
@@ -24,7 +25,6 @@ import {
   releaseReflectionNavigation,
 } from '../../src/navigation/reflectionGuard';
 import type { CoverKind } from '../../src/theme/tokens';
-import { USE_SUPABASE } from '../../src/supabase/config';
 
 const THEME_TO_COVER: Record<string, CoverKind> = {
   grounding: 'grounding',
@@ -79,64 +79,6 @@ function mapToLesson(meditation: Meditation, targetDurationMs: number): LessonCo
   };
 }
 
-// Chunks in Firestore may store either:
-//   (a) a signed Firebase Storage download URL  → firebasestorage.googleapis.com/...?token=...
-//   (b) a raw GCS URL                           → storage.googleapis.com/<bucket>/<path>
-//   (c) a bare storage path                     → meditations/chunks/...
-// Raw GCS URLs return 403 — they must be routed through the Firebase SDK to get a signed URL.
-const GCS_BUCKET_PREFIX = 'https://storage.googleapis.com/your-firebase-project.firebasestorage.app/';
-
-// Redact a URL for safe logging — strips query string + fragment so a
-// signed-download URL's access token never reaches device logs or any
-// remote log collector. Returns just origin + path.
-function redact(url: string): string {
-  const stripped = url.split(/[?#]/, 1)[0] ?? '';
-  return stripped || '[redacted]';
-}
-
-async function resolveChunkUrl(audioUrl: string): Promise<string> {
-  // Supabase content stores absolute, ready-to-play URLs — never sign via Firebase.
-  if (USE_SUPABASE && /^https?:\/\//i.test(audioUrl)) {
-    return audioUrl;
-  }
-  // Already a signed download URL — use as-is.
-  if (/firebasestorage\.googleapis\.com/i.test(audioUrl)) {
-    playbackLog('info', 'resolveChunkUrl: passthrough signed (token redacted)');
-    return audioUrl;
-  }
-  // Raw GCS URL — extract the storage path and sign it.
-  if (audioUrl.startsWith(GCS_BUCKET_PREFIX)) {
-    const path = audioUrl.slice(GCS_BUCKET_PREFIX.length);
-    playbackLog('info', 'resolveChunkUrl: GCS→sign', { path });
-    try {
-      const signed = await getDownloadURL(path);
-      playbackLog('info', 'resolveChunkUrl: GCS→signed OK', { url: redact(signed) });
-      return signed;
-    } catch (err) {
-      playbackLog('error', 'resolveChunkUrl: GCS→sign FAILED', {
-        path,
-        error: err instanceof Error ? err.message : String(err),
-      });
-      throw err;
-    }
-  }
-  // Bare storage path (or any other non-http value).
-  // Ambient assets often hit this path with paths that may not exist yet
-  // (e.g. ambient/rain-loop.mp3). The ambient effect catches and hides the toggle.
-  playbackLog('info', 'resolveChunkUrl: bare path→sign', { audioUrl });
-  try {
-    const signed = await getDownloadURL(audioUrl);
-    playbackLog('info', 'resolveChunkUrl: bare→signed OK', { url: redact(signed) });
-    return signed;
-  } catch (err) {
-    playbackLog('info', 'resolveChunkUrl: bare→sign FAILED (ok if ambient)', {
-      audioUrl,
-      error: String(err),
-    });
-    throw err;
-  }
-}
-
 function isUsableChunk(c: Chunk): boolean {
   return typeof c.audioUrl === 'string' && c.audioUrl.length > 0;
 }
@@ -172,7 +114,7 @@ async function toChunkSpecs(chunks: readonly Chunk[]): Promise<ChunkSpec[]> {
         });
         Sentry.captureException(err, {
           tags: { area: 'playback', stage: 'resolve-chunk-url' },
-          extra: { chunkId: c.id, audioUrl: c.audioUrl, meditationId: c.meditationId },
+          extra: { chunkId: c.id, audioUrl: redactUrl(c.audioUrl), meditationId: c.meditationId },
         });
         return null;
       }

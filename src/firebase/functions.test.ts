@@ -1,12 +1,15 @@
 // Mock Firebase modules before imports.
 import { callable } from './functions';
-import { getDownloadURL } from './storage';
+import { getDownloadURL, getStorageBucket } from './storage';
 import { saveReflection } from './reflections';
 
 jest.mock('@react-native-firebase/functions', () => ({ __esModule: true, default: () => ({ httpsCallable: () => () => Promise.resolve({ data: null }) }) }));
 jest.mock('@react-native-firebase/storage', () => ({
   __esModule: true,
-  default: () => ({ ref: () => ({ getDownloadURL: () => Promise.resolve('https://x.com/file') }) }),
+  default: () => ({
+    app: { options: { storageBucket: 'my-app.firebasestorage.app' } },
+    ref: () => ({ getDownloadURL: () => Promise.resolve('https://x.com/file') }),
+  }),
 }));
 jest.mock('@react-native-firebase/firestore', () => ({
   __esModule: true,
@@ -39,6 +42,10 @@ describe('callable function factory', () => {
 describe('storage helpers', () => {
   it('getDownloadURL is a function', () => {
     expect(typeof getDownloadURL).toBe('function');
+  });
+
+  it('getStorageBucket reads the bucket from the Firebase app config', () => {
+    expect(getStorageBucket()).toBe('my-app.firebasestorage.app');
   });
 });
 

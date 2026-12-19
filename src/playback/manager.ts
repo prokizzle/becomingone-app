@@ -18,6 +18,7 @@ import {
 } from '@feelingmindful/meditation-audio';
 import { usePlaybackStore, type NowPlayingSnapshot, type PlaybackState } from './store';
 import { playbackLog } from './log';
+import { redactUrl } from './resolveChunkUrl';
 
 const DEFAULT_AMBIENT_VOLUME = 0.3;
 
@@ -247,7 +248,7 @@ class PlaybackManager {
           lessonId: args.lessonId,
           chunkCount: args.chunks.length,
           targetDurationMs: args.targetDurationMs,
-          firstChunkUrl: args.chunks[0]?.url,
+          firstChunkUrl: args.chunks[0] && redactUrl(args.chunks[0].url),
         },
       });
       this.currentLessonId = null;

@@ -1,7 +1,7 @@
 // Cloud Functions callable helpers.
 //
-// Functions are deployed to the `your-firebase-project` project — same project
-// id Auth + Firestore + Storage target. Default region is us-central1.
+// Calls go to the same Firebase project as Auth, Firestore and Storage.
+// Default region is us-central1.
 
 import functions from '@react-native-firebase/functions';
 

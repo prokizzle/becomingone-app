@@ -1,7 +1,7 @@
 // Anonymous-auth bootstrap for BO Expo.
 //
-// Calls into @react-native-firebase/auth. Anonymous sign-in on first launch, uid persists across
-// relaunches via the SDK's keychain-backed token storage.
+// Calls into @react-native-firebase/auth. Anonymous sign-in on first launch;
+// the uid persists across relaunches via the SDK's keychain-backed token storage.
 
 import { useEffect, useState } from 'react';
 import auth, { type FirebaseAuthTypes } from '@react-native-firebase/auth';
