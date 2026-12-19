@@ -12,7 +12,7 @@ No meditation audio is included. The app reads its catalog and audio from your o
 ## Setup
 
 1. Install dependencies with `npm ci`.
-2. Create a Firebase project with anonymous sign-in, Firestore and Storage. `CLAUDE.md` describes the data model. Set each `audioUrl` to a Storage path or a public URL.
+2. Create a Firebase project with anonymous sign-in, Firestore and Storage. `CLAUDE.md` describes the data model. Set each `audioUrl` to a path in your Storage bucket or to any `https` URL. The app signs paths and raw `storage.googleapis.com` URLs in your own bucket, and it plays every other URL as is.
 3. Copy the config templates and fill in your own values:
 
    ```bash
@@ -21,7 +21,7 @@ No meditation audio is included. The app reads its catalog and audio from your o
    cp .env.example .env
    ```
 
-4. To publish builds, replace the bundle ID, Apple team ID, and EAS project and owner in `app.json`, and the App Store Connect values in `eas.json`.
+4. To publish builds, replace the bundle ID, Apple team ID, and EAS project and owner in `app.json`, and the App Store Connect values in `eas.json`. EAS Submit reads the App Store Connect API key from `./asc-api-key.p8`, which git ignores.
 5. Run `npx expo run:ios`.
 
 Android does not build yet. The Kotlin modules fail to compile: both `build.gradle` files lack a `versionName`, the popup module is missing its `react-android` dependency, and the Health Connect permission contract no longer matches the Expo API.
@@ -41,4 +41,4 @@ cd packages/meditation-popup && tuist generate && tuist test
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The fonts in `assets/fonts/` (Inter, Lora and Space Mono) are under the SIL Open Font License 1.1; each family has an `OFL-*.txt` file there.

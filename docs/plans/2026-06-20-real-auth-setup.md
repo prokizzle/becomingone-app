@@ -18,11 +18,7 @@ falling back to signing into the existing account if the identity is already in 
 
 ## Required to activate (cannot be done in CI / from the agent sandbox)
 
-1. **Install the native deps** (syncs package-lock; CI `npm ci` is RED until this runs):
-   ```sh
-   npx expo install expo-apple-authentication expo-crypto @react-native-google-signin/google-signin
-   ```
-   (Pins the SDK-correct versions over the ranges added to package.json.)
+1. **Install the native deps**: run `npm ci`. They are in `package.json` and the lockfile.
 
 2. **Firebase console → Authentication → Sign-in method**: enable **Apple** and **Google**.
 

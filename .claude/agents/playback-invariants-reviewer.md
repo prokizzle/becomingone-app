@@ -12,7 +12,7 @@ The audio playback path has invariants that are easy to violate silently — the
 
 1. **Singleton lives outside the React tree.** `PlaybackManager` in `src/playback/manager.ts` is a module-level constant. No React component owns or constructs it. Route files bind via Zustand, never call `prepare()`/`stop()` directly on the manager from JSX.
 2. **Store persists only resume metadata.** `usePlaybackStore` writes `nowPlaying`, `lastProgress`, `lastProgressByLesson` to AsyncStorage. Live session state (`playbackState`, `isPlaying`, `progress`) is in-memory only. Adding a field to the persisted slice without a migration bumps the version key.
-3. **`Async<T>` discriminated union, never optional.** Every data-fetching hook in `src/firebase/hooks.ts` returns `{ status: 'loading' } | { status: 'ready', data } | { status: 'error', error }`. Returning `T | null` or throwing is a regression.
+3. **`Async<T>` discriminated union, never optional.** Every data-fetching hook in `src/firebase/use*.ts` returns `{ status: 'loading' } | { status: 'ready', data } | { status: 'error', error }`. Returning `T | null` or throwing is a regression.
 4. **Anonymous auth gates every Firestore read.** Each hook awaits `ensureAnonymousAuth()` before the first query. The promise is cached per session.
 5. **ReflectionGuard claim/reset is bracketed.** `src/navigation/reflectionGuard.ts` exposes `claim`/`reset`. Every `claim` must be followed by `reset` on the unmount path. Otherwise rapid finished-listener fires double-navigate.
 6. **Native bridge state shape stays in sync.** `MeditationAudioWireFormat.wireState` is the contract. New `PlaybackState` cases require updating the wire mapping AND the JS `playback/types.ts` union.
