@@ -119,7 +119,8 @@ export default tseslint.config(
           // Allow PascalCase for components/screens AND camelCase for
           // hooks/utils AND kebab-case for route files.
           cases: { pascalCase: true, camelCase: true, kebabCase: true },
-          ignore: [/^\[.*\]\.tsx?$/, /\(tabs\)/],
+          // `__mocks__` is the directory name Jest requires.
+          ignore: [/^\[.*\]\.tsx?$/, /\(tabs\)/, /^__mocks__$/],
         },
       ],
       'unicorn/no-null': 'off', // RN/Firebase APIs use null pervasively.

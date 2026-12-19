@@ -14,7 +14,7 @@
 
 import { supabase, ensureSupabaseAuth } from './config';
 
-export { ensureSupabaseAuth };
+export { ensureSupabaseAuth } from './config';
 
 // ── Apple ───────────────────────────────────────────────────────────────────
 
