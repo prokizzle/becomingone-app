@@ -1,6 +1,6 @@
 //
 //  MeditationAudioWireFormat.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Pure helpers shared by the Expo module bridge and the test target.
 //  No ExpoModulesCore deps — keeps these reachable from `tuist test`.

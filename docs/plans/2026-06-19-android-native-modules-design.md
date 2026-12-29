@@ -59,7 +59,7 @@ declarations are added.
 
 ## Architecture
 
-### meditation-audio (`com.feelingmindful.meditationaudio`)
+### meditation-audio (`ch.prokes.meditationaudio`)
 - **Pure (JUnit-testable, no Android deps):** `WireFormat`, `ChunkSpecData`,
   `PlaybackState`, `ComposedTimeline` (silence math + find-chunk). Mirrors the
   Swift `MeditationAudioWireFormat`/`ComposedStrategy+Support` pure split so the
@@ -82,7 +82,7 @@ declarations are added.
 - **`MeditationAudioModule : Module`** — owns the engine, ambient, and Health
   Connect writer; forwards calls and re-emits engine events to JS.
 
-### meditation-popup (`com.feelingmindful.meditationpopup`)
+### meditation-popup (`ch.prokes.meditationpopup`)
 - **Pure:** `PopupRootResolver` (content-root resolution + bar height math),
   mirrors the Swift pure helper + its tests.
 - **`ReactSurfaceHost`** — hosts a registered RN component as a `View` via

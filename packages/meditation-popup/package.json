@@ -1,5 +1,5 @@
 {
-  "name": "@feelingmindful/meditation-popup",
+  "name": "@becomingone/meditation-popup",
   "version": "0.1.0",
   "description": "Expo native module: a mini-player bar and expandable sheet that host React Native components.",
   "main": "build/index.js",

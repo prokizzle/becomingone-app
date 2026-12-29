@@ -1,6 +1,6 @@
 //
 //  ComposedStrategy.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Playback strategy for composed multi-chunk meditation audio.
 //
@@ -20,7 +20,7 @@ import os
 final class ComposedStrategy: PlaybackStrategy {
     // MARK: - Properties
 
-    private static let logger = Logger(subsystem: "com.feelingmindful.meditation-audio", category: "ComposedStrategy")
+    private static let logger = Logger(subsystem: "ch.prokes.meditation-audio", category: "ComposedStrategy")
 
     let chunks: [Chunk]
     private var currentChunkIndex = 0

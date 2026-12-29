@@ -38,7 +38,7 @@ public final class MeditationAudioModule: Module {
     @MainActor private var sessionStartDate: Date?
     @MainActor private var ambient: AmbientPlayer?
     @MainActor private let healthKit = HealthKitWriter()
-    private static let logger = Logger(subsystem: "com.feelingmindful.meditation-audio", category: "Module")
+    private static let logger = Logger(subsystem: "ch.prokes.meditation-audio", category: "Module")
 
     // swiftlint:disable function_body_length
     public func definition() -> ModuleDefinition {

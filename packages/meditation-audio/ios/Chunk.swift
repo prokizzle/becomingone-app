@@ -1,6 +1,6 @@
 //
 //  Chunk.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Audio chunk entity for composable meditation content.
 //

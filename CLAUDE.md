@@ -32,13 +32,13 @@ CI (`ubuntu-latest`) runs `npm ci --legacy-peer-deps`, `npm run typecheck` and `
 
 `PlaybackManager` (`src/playback/manager.ts`) is a module-level singleton that owns the native audio SDK lifecycle. It lives **outside the React tree** — audio survives navigation. Route files bind to it via the Zustand store; they never own `prepare()`/`stop()` directly.
 
-The native module `@feelingmindful/meditation-audio` wraps a Swift `AudioEngine` with chunk-based composed playback, ambient layer, HealthKit mindful-minutes writing, and encrypted audio cache. Its JS interface is in `packages/meditation-audio/src/index.ts`.
+The native module `@becomingone/meditation-audio` wraps a Swift `AudioEngine` with chunk-based composed playback, ambient layer, HealthKit mindful-minutes writing, and encrypted audio cache. Its JS interface is in `packages/meditation-audio/src/index.ts`.
 
 `resolveChunkUrl()` (`src/playback/resolveChunkUrl.ts`) turns each stored `audioUrl` into a playable URL. Any absolute URL passes through unchanged, except a raw `storage.googleapis.com` URL in the app's own bucket. That URL, and any bare Storage path, is signed through the Firebase SDK. The bucket name comes from the Firebase config files.
 
 Session flow: user taps "Begin session" → route pushes `/player/[id]` → Player screen calls `playbackManager.loadSession()` → SDK events flow through `MeditationAudio.addStateListener/addProgressListener/addFinishedListener` → the manager writes into `usePlaybackStore` (Zustand) → on natural finish, root layout listener pushes `/reflection/[lessonId]`.
 
-The native popup module `@feelingmindful/meditation-popup` hosts React Native components in a native popup bar + expanded sheet (LNPopupController on iOS); JS controls it via `MeditationPopup.mount/dismiss/open/close/setProgress`.
+The native popup module `@becomingone/meditation-popup` hosts React Native components in a native popup bar + expanded sheet (LNPopupController on iOS); JS controls it via `MeditationPopup.mount/dismiss/open/close/setProgress`.
 
 ### State management
 

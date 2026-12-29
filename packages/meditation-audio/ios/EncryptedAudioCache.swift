@@ -1,6 +1,6 @@
 //
 //  EncryptedAudioCache.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Secure audio caching with AES-GCM encryption to protect content.
 //
@@ -28,12 +28,12 @@ actor EncryptedAudioCache {
     // MARK: - Properties
 
     private static let logger = Logger(
-        subsystem: "com.feelingmindful.meditation-audio",
+        subsystem: "ch.prokes.meditation-audio",
         category: "EncryptedAudioCache"
     )
     private let urlSession: URLSession
     private let fileManager = FileManager.default
-    private let keychainService = "com.feelingmindful.audiocache"
+    private let keychainService = "ch.prokes.audiocache"
     private let keychainAccount = "encryption-key"
 
     /// Directory for encrypted audio cache.

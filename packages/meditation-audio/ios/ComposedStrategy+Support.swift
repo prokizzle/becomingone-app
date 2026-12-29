@@ -1,6 +1,6 @@
 //
 //  ComposedStrategy+Support.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Error types, seek helpers, and preview support for ComposedStrategy.
 //

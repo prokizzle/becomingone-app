@@ -1,6 +1,6 @@
 //
 //  PlaybackStrategy.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Strategy protocol for playing meditation audio content.
 //

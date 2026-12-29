@@ -11,7 +11,7 @@ import os
 
 @MainActor
 final class AmbientPlayer {
-    private static let logger = Logger(subsystem: "com.feelingmindful.meditation-audio", category: "AmbientPlayer")
+    private static let logger = Logger(subsystem: "ch.prokes.meditation-audio", category: "AmbientPlayer")
 
     private var player: AVAudioPlayer?
     private let urlSession: URLSession

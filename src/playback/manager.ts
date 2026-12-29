@@ -15,7 +15,7 @@ import {
   MeditationAudio,
   type ChunkSpec,
   type SessionMetadata,
-} from '@feelingmindful/meditation-audio';
+} from '@becomingone/meditation-audio';
 import { usePlaybackStore, type NowPlayingSnapshot, type PlaybackState } from './store';
 import { playbackLog } from './log';
 import { redactUrl } from './resolveChunkUrl';
