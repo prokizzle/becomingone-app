@@ -10,7 +10,7 @@
     "ios": {
       "icon": "./assets/app-icon.icon",
       "supportsTablet": false,
-      "bundleIdentifier": "com.feelingmindful.becomingone",
+      "bundleIdentifier": "ch.prokes.becomingone",
       "googleServicesFile": "./GoogleService-Info.plist",
       "config": {
         "usesNonExemptEncryption": false
@@ -31,7 +31,7 @@
     },
     "android": {
       "googleServicesFile": "./google-services.json",
-      "package": "com.feelingmindful.becomingone",
+      "package": "ch.prokes.becomingone",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon.png",
         "backgroundImage": "./assets/android-icon.png",

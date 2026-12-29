@@ -1,7 +1,7 @@
 import * as Sentry from '@sentry/react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import type { ChunkSpec } from '@feelingmindful/meditation-audio';
+import type { ChunkSpec } from '@becomingone/meditation-audio';
 import {
   Player,
   type LessonContent,

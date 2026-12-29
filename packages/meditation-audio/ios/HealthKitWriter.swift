@@ -14,7 +14,7 @@ import os
 @MainActor
 final class HealthKitWriter {
     private static let logger = Logger(
-        subsystem: "com.feelingmindful.meditation-audio",
+        subsystem: "ch.prokes.meditation-audio",
         category: "HealthKitWriter"
     )
 

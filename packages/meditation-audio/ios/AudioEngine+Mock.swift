@@ -1,6 +1,6 @@
 //
 //  AudioEngine+Mock.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  AVAudioPlayerDelegate and mock audio engine for testing and previews.
 //
@@ -17,7 +17,7 @@ extension AVAudioEngineImpl: AVAudioPlayerDelegate {
 
     func audioPlayerDecodeErrorDidOccur(_: AVAudioPlayer, error: Error?) {
         if let error = error {
-            Logger(subsystem: "com.feelingmindful.meditation-audio", category: "AudioEngine")
+            Logger(subsystem: "ch.prokes.meditation-audio", category: "AudioEngine")
                 .error("Decode error: \(error, privacy: .public)")
         }
     }

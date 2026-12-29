@@ -7,7 +7,7 @@ let project = Project(
             name: "MeditationPopupKit",
             destinations: .iOS,
             product: .framework,
-            bundleId: "com.feelingmindful.meditationpopup.kit",
+            bundleId: "ch.prokes.meditationpopup.kit",
             deploymentTargets: .iOS("16.0"),
             infoPlist: .default,
             sources: [
@@ -25,7 +25,7 @@ let project = Project(
             name: "MeditationPopupKitTests",
             destinations: .iOS,
             product: .unitTests,
-            bundleId: "com.feelingmindful.meditationpopup.kit.tests",
+            bundleId: "ch.prokes.meditationpopup.kit.tests",
             deploymentTargets: .iOS("16.0"),
             infoPlist: .default,
             sources: ["Tests/**"],

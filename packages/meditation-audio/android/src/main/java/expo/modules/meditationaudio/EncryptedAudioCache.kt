@@ -29,7 +29,7 @@ class EncryptedAudioCache(context: Context) {
   private val cacheDir: File = File(appContext.cacheDir, "EncryptedAudio").apply { mkdirs() }
 
   companion object {
-    private const val KEY_ALIAS = "com.feelingmindful.audiocache"
+    private const val KEY_ALIAS = "ch.prokes.audiocache"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val GCM_TAG_BITS = 128
     private const val GCM_IV_BYTES = 12

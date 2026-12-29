@@ -10,7 +10,7 @@ BecomingOne is an IFS-based meditation app. Built with Expo SDK 56, React Native
 
 iOS is the supported platform. The Kotlin modules exist but the Android build does not compile yet (see README.md).
 
-- **Bundle ID**: `com.feelingmindful.becomingone`
+- **Bundle ID**: `ch.prokes.becomingone`
 - **EAS project**: `31b0261c-4482-449a-ac9b-716fa4265dc5`
 - **Owner**: `inner-loop-studios`
 - **iOS deployment target**: 26.0
@@ -43,7 +43,7 @@ The dev server (`npx expo start`) supports hot reload. The Metro config in `metr
 
 `PlaybackManager` (`src/playback/manager.ts`) is a module-level singleton that lives outside the React tree. It owns the native audio SDK lifecycle — audio survives route navigation. Route files bind to it via the Zustand store; they never call `prepare()`/`stop()` directly.
 
-The native module `@feelingmindful/meditation-audio` provides chunk-based composed playback, an ambient sound layer, HealthKit mindful-minutes writing, and an encrypted audio cache. Its native code is in `packages/meditation-audio/ios/` (Swift) and `packages/meditation-audio/android/` (Kotlin). The JS API is in `packages/meditation-audio/src/index.ts`.
+The native module `@becomingone/meditation-audio` provides chunk-based composed playback, an ambient sound layer, HealthKit mindful-minutes writing, and an encrypted audio cache. Its native code is in `packages/meditation-audio/ios/` (Swift) and `packages/meditation-audio/android/` (Kotlin). The JS API is in `packages/meditation-audio/src/index.ts`.
 
 `resolveChunkUrl()` (`src/playback/resolveChunkUrl.ts`) turns each stored `audioUrl` into a playable URL. Any absolute URL passes through unchanged, except a raw `storage.googleapis.com` URL in the app's own bucket. That URL, and any bare Storage path, is signed through the Firebase SDK. The bucket name comes from the Firebase config files.
 

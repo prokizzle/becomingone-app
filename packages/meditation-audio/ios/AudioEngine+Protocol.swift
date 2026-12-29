@@ -1,6 +1,6 @@
 //
 //  AudioEngine+Protocol.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  AudioEngine protocol and error types.
 //

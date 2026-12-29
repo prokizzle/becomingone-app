@@ -1,6 +1,6 @@
 //
 //  AudioEngine.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Low-level audio playback engine protocol and implementation.
 //
@@ -27,7 +27,7 @@ import UIKit
 final class AVAudioEngineImpl: NSObject, AudioEngine {
     // MARK: - Properties
 
-    private static let logger = Logger(subsystem: "com.feelingmindful.meditation-audio", category: "AudioEngine")
+    private static let logger = Logger(subsystem: "ch.prokes.meditation-audio", category: "AudioEngine")
 
     private var player: AVAudioPlayer?
     private let urlSession: URLSession

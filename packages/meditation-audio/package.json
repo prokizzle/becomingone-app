@@ -1,5 +1,5 @@
 {
-  "name": "@feelingmindful/meditation-audio",
+  "name": "@becomingone/meditation-audio",
   "version": "0.1.0",
   "description": "Expo native module: chunk-based meditation audio playback with an ambient layer, an encrypted cache and mindful minutes.",
   "main": "build/index.js",

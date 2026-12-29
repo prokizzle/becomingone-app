@@ -7,7 +7,7 @@ let project = Project(
             name: "MeditationAudioKit",
             destinations: .iOS,
             product: .framework,
-            bundleId: "com.feelingmindful.meditationaudio.kit",
+            bundleId: "ch.prokes.meditationaudio.kit",
             deploymentTargets: .iOS("16.0"),
             infoPlist: .default,
             sources: [
@@ -40,7 +40,7 @@ let project = Project(
             name: "MeditationAudioKitTests",
             destinations: .iOS,
             product: .unitTests,
-            bundleId: "com.feelingmindful.meditationaudio.kit.tests",
+            bundleId: "ch.prokes.meditationaudio.kit.tests",
             deploymentTargets: .iOS("16.0"),
             infoPlist: .default,
             sources: ["Tests/**"],

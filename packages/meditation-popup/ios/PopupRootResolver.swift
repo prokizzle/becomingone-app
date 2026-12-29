@@ -1,6 +1,6 @@
 //
 //  PopupRootResolver.swift
-//  FeelingMindful
+//  Nick Prokesch
 //
 //  Pure helpers extracted from PopupHost so they can be unit-tested without
 //  pulling in LNPopupController. PopupHost delegates to these — keeping the

@@ -85,5 +85,5 @@ enum PopupHost {
         content.popupItem.progress = Float(fraction)
     }
 
-    private static let logger = Logger(subsystem: "com.feelingmindful.meditation-popup", category: "PopupHost")
+    private static let logger = Logger(subsystem: "ch.prokes.meditation-popup", category: "PopupHost")
 }
